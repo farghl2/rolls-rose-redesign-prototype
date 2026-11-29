@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en-title="Checkout | Rolls Rose" data-ar-title="إتمام الطلب | رولز روز">Checkout | Rolls Rose</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/shop-track.css">
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+</head>
+<body data-shell="checkout">
+  <div id="site-header"></div>
+  <main id="main" class="container"></main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const { D, t, nameOf, fmt, icon, esc } = RR;
+    const main = document.getElementById('main');
+
+    /* demo: seed the cart so the flow can be reviewed directly */
+    let seeded = false;
+    if (!RR.cart.length) { RR.addToCart(66, 0, 1, ['choc'], { silent: true }); RR.addToCart(45, 1, 1, [], { silent: true }); seeded = true; }
+
+    const f = RR.LS.get('rr_checkout', {
+      selfRecipient: false, rName: '', rPhone: '', zone: RR.LS.get('rr_zone', 'cairo'), area: '', street: '', building: '', floor: '', apt: '', landmark: '',
+      date: null, slot: null, exact: false, exactTime: '19:00', call: 'surprise', instructions: '',
+      message: '', signature: '', anonymous: false,
+      sName: '', sPhone: '', sEmail: '', pay: 'card', promo: '', agree: false
+    });
+    f.agree = false;
+    let step = 1, promoState = null;
+    const EXACT_FEE = 150;
+    const save = () => RR.LS.set('rr_checkout', f);
+
+    /* ---------- dates and slots ---------- */
+    const now = RR.cairoNow();
+    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() + i); d.setHours(0, 0, 0, 0); return d; });
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const loc = () => (RR.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB');
+    const todayOpen = RR.cutoffInfo().sameDay;
+    if (!f.date || f.date < iso(days[0]) || (f.date === iso(days[0]) && !todayOpen)) f.date = iso(days[todayOpen ? 0 : 1]);
+    const slotState = (s) => {
+      if (f.date !== iso(days[0])) return (f.date === iso(days[1]) && s.start === 18) ? 'full' : 'ok'; // demo: one full slot tomorrow
+      const h = now.getHours() + now.getMinutes() / 60;
+      if (s.start < h + 2) return 'past';
+      return 'ok';
+    };
+    const slotLabel = (s) => { const h = (x) => RR.lang === 'ar' ? (x > 12 ? x - 12 : x) + (x >= 12 ? ' م' : ' ص') : (x > 12 ? x - 12 : x) + (x >= 12 ? ' PM' : ' AM'); return `${h(s.start)} – ${h(s.end)}`; };
+
+    /* ---------- totals ---------- */
+    function totals() {
+      const sub = RR.cartSubtotal();
+      const zone = D.zones.find((z) => z.key === f.zone);
+      let delivery = zone.fee, discount = 0;
+      if (promoState?.ok) {
+        if (promoState.type === 'percent') discount = Math.min(500, Math.round(sub * 0.10));
+        if (promoState.type === 'free') { discount = delivery; }
+      }
+      const exact = f.exact ? EXACT_FEE : 0;
+      const grand = sub + delivery + exact - discount;
+      const deposit = f.pay === 'cod' ? Math.round(grand * D.settings.depositPercent / 100) : grand;
+      return { sub, delivery, exact, discount, grand, deposit, due: grand - deposit };
+    }
+
+    /* ---------- validation ---------- */
+    const RULES = {
+      1: [['rName', (v) => f.selfRecipient || v.trim().length > 1, ['Enter the recipient’s name', 'اكتب اسم المستلم']],
+          ['rPhone', (v) => f.selfRecipient || /^01[0125]\d{8}$/.test(v.replace(/\s/g, '')), ['Enter an Egyptian mobile number, e.g. 010 1234 5678', 'اكتب رقم موبايل مصري، مثال ٠١٠١٢٣٤٥٦٧٨']],
+          ['area', (v) => v.trim().length > 1, ['Enter the area or district', 'اكتب المنطقة']],
+          ['street', (v) => v.trim().length > 1, ['Enter the street', 'اكتب الشارع']],
+          ['building', (v) => v.trim().length > 0, ['Enter the building number', 'اكتب رقم العمارة']],
+          ['slot', () => (f.exact ? !!f.exactTime : f.slot != null), ['Choose a delivery slot', 'اختار ميعاد التوصيل']]],
+      2: [['message', (v) => v.length <= 250, ['Keep the message under 250 characters', 'الرسالة لازم تكون أقل من ٢٥٠ حرف']]],
+      3: [['sName', (v) => v.trim().length > 1, ['Enter your name', 'اكتب اسمك']],
+          ['sPhone', (v) => /^\+?\d[\d\s]{7,15}$/.test(v.trim()), ['Enter your phone number (international is fine)', 'اكتب رقم تليفونك (الدولي مسموح)']],
+          ['sEmail', (v) => !v || /^\S+@\S+\.\S+$/.test(v), ['Enter a valid email or leave it empty', 'اكتب إيميل صحيح أو سيبه فاضي']]],
+      4: [['agree', () => f.agree, ['Please agree to the delivery & cancellation policy', 'لازم توافق على سياسة التوصيل والإلغاء']]]
+    };
+    function validate(s) {
+      let firstBad = null;
+      (RULES[s] || []).forEach(([k, fn, msg]) => {
+        const ok = fn(String(f[k] ?? ''));
+        const wrap = document.querySelector(`[data-field="${k}"]`);
+        if (wrap) { wrap.classList.toggle('is-invalid', !ok); const er = wrap.querySelector('.error'); if (er) er.innerHTML = ok ? '' : icon('alert') + t(msg[0], msg[1]); }
+        if (!ok && !firstBad) firstBad = wrap;
+      });
+      if (firstBad) { (firstBad.querySelector('input,select,textarea') || firstBad).focus({ preventScroll: false }); firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      return !firstBad;
+    }
+
+    /* ---------- field helpers ---------- */
+    const field = (k, label, opts = {}) => `<div class="field ${opts.span ? 'span-2' : ''}" data-field="${k}">
+      <label for="f-${k}">${label}${opts.req ? ' <span class="req" aria-hidden="true">*</span>' : ` <span class="muted" style="font-weight:400">${t('(optional)', '(اختياري)')}</span>`}</label>
+      ${opts.prefix ? `<div class="input-group"><span class="prefix" dir="ltr">${opts.prefix}</span>` : ''}
+      <input class="input" id="f-${k}" name="${k}" value="${esc(f[k] || '')}" ${opts.type ? `type="${opts.type}"` : 'type="text"'} ${opts.ac ? `autocomplete="${opts.ac}"` : ''} ${opts.inputmode ? `inputmode="${opts.inputmode}"` : ''} ${opts.req ? 'aria-required="true"' : ''} ${opts.ph ? `placeholder="${opts.ph}"` : ''} ${opts.dir ? `dir="${opts.dir}"` : ''} aria-describedby="e-${k}">
+      ${opts.prefix ? '</div>' : ''}
+      ${opts.hint ? `<span class="hint">${opts.hint}</span>` : ''}<span class="error" id="e-${k}" role="alert"></span></div>`;
+
+    /* ---------- render ---------- */
+    function stepper() {
+      const names = [t('Recipient & time', 'المستلم والميعاد'), t('Card message', 'رسالة الكارت'), t('Your details & payment', 'بياناتك والدفع'), t('Review', 'المراجعة')];
+      return `<ol class="stepper" aria-label="${t('Checkout steps', 'خطوات الطلب')}">${names.map((n, i) => `<li class="${i + 1 < step ? 'is-done' : i + 1 === step ? 'is-current' : ''}" ${i + 1 === step ? 'aria-current="step"' : ''}><button type="button" data-goto="${i + 1}" ${i + 1 < step ? '' : 'tabindex="-1"'}>${i + 1}. ${n}</button></li>`).join('')}</ol>`;
+    }
+
+    function pane1() {
+      return `<section class="panel step-pane ${step === 1 ? 'is-current' : ''}" aria-labelledby="h1s">
+        <h2 id="h1s"><span class="num">1</span>${t('Who is it for, and when?', 'الهدية لمين، وإمتى؟')}</h2>
+        <p class="panel-sub">${t('We deliver across Cairo & Giza daily, 10 AM – 10 PM.', 'بنوصل في القاهرة والجيزة يومياً من ١٠ ص لـ ١٠ م.')}</p>
+        <label class="switch" style="margin-bottom:var(--s-5)"><span><strong>${t('I’m the recipient', 'أنا المستلم')}</strong><br><span class="muted" style="font-size:var(--fs-xs)">${t('Turn on if the flowers are for you', 'فعّلها لو الورد ليك')}</span></span><input type="checkbox" id="f-selfRecipient" ${f.selfRecipient ? 'checked' : ''}></label>
+        <fieldset class="fieldset" ${f.selfRecipient ? 'hidden' : ''} id="recipient-fs"><legend>${t('Recipient', 'المستلم')}</legend>
+          <div class="form-grid cols-2">
+            ${field('rName', t('Recipient name', 'اسم المستلم'), { req: true, ac: 'off', ph: t('e.g. Mona Ahmed', 'مثال: منى أحمد') })}
+            ${field('rPhone', t('Recipient mobile', 'موبايل المستلم'), { req: true, type: 'tel', inputmode: 'tel', prefix: '+20', ph: '010 1234 5678', dir: 'ltr', hint: t('The courier calls this number only if needed', 'المندوب هيتصل بالرقم ده لو احتاج بس') })}
+          </div></fieldset>
+        <fieldset class="fieldset"><legend>${t('Delivery address', 'عنوان التوصيل')}</legend>
+          <div class="form-grid cols-2">
+            <div class="field span-2" data-field="zone"><label for="f-zone">${t('Zone', 'المنطقة')} <span class="req">*</span></label>
+              <select class="select" id="f-zone" name="zone">${D.zones.map((z) => `<option value="${z.key}" ${z.key === f.zone ? 'selected' : ''}>${esc(nameOf(z))}  ·  ${fmt(z.fee)}</option>`).join('')}</select>
+              <span class="hint">${t('Not listed? Message us on WhatsApp. We may still deliver.', 'منطقتك مش موجودة؟ كلمنا واتساب، ممكن نوصلك برضه.')}</span></div>
+            ${field('area', t('Area / district', 'الحي'), { req: true, ac: 'address-level3', ph: t('e.g. Fifth Settlement', 'مثال: التجمع الخامس') })}
+            ${field('street', t('Street', 'الشارع'), { req: true, ac: 'address-line1', ph: t('e.g. 90th Street', 'مثال: شارع التسعين') })}
+            ${field('building', t('Building', 'العمارة'), { req: true, ph: t('e.g. 12B', 'مثال: ١٢ب') })}
+            <div class="form-grid cols-2" style="gap:var(--s-4)">${field('floor', t('Floor', 'الدور'), { ph: t('e.g. 3', 'مثال: ٣') })}${field('apt', t('Apt.', 'الشقة'), { ph: t('e.g. 7', 'مثال: ٧') })}</div>
+            ${field('landmark', t('Nearest landmark', 'أقرب علامة مميزة'), { span: true, ph: t('e.g. Next to Cairo Festival City, Gate 2', 'مثال: جنب كايرو فستيفال سيتي، بوابة ٢') })}
+          </div></fieldset>
+        <fieldset class="fieldset"><legend>${t('Delivery date', 'يوم التوصيل')}</legend>
+          <div class="tiles date-tiles">${days.map((d, i) => { const v = iso(d); const dis = i === 0 && !todayOpen;
+            const top = i === 0 ? t('Today', 'النهارده') : i === 1 ? t('Tomorrow', 'بكرة') : d.toLocaleDateString(loc(), { weekday: 'short' });
+            return `<label class="tile"><input type="radio" name="date" value="${v}" ${f.date === v ? 'checked' : ''} ${dis ? 'disabled' : ''}><span class="t-main">${top}</span><span class="t-sub">${d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' })}</span></label>`; }).join('')}</div>
+          ${!todayOpen ? `<p class="hint mt-5" style="font-size:var(--fs-xs);color:var(--ink-3)">${t('Same-day orders close at 6 PM.', 'طلبات نفس اليوم بتقفل الساعة ٦ مساءً.')}</p>` : ''}
+        </fieldset>
+        <fieldset class="fieldset" data-field="slot"><legend>${t('Delivery time', 'ميعاد التوصيل')}</legend>
+          <div class="tiles slot-tiles" ${f.exact ? 'hidden' : ''}>${D.slots.map((s, i) => { const st = slotState(s);
+            return `<label class="tile"><input type="radio" name="slot" value="${i}" ${f.slot === i && st === 'ok' ? 'checked' : ''} ${st !== 'ok' ? 'disabled' : ''}><span class="t-main" dir="ltr">${slotLabel(s)}</span><span class="t-sub">${st === 'full' ? t('Fully booked', 'محجوز بالكامل') : st === 'past' ? t('Unavailable', 'غير متاح') : t('Available', 'متاح')}</span></label>`; }).join('')}</div>
+          <label class="switch mt-5"><span><strong>${t('Exact time', 'ميعاد محدد بالظبط')}</strong> <span class="pill pill--gold">+${fmt(EXACT_FEE)}</span><br><span class="muted" style="font-size:var(--fs-xs)">${t('Perfect for proposals and surprises', 'مثالي لطلب الجواز والمفاجآت')}</span></span><input type="checkbox" id="f-exact" ${f.exact ? 'checked' : ''}></label>
+          ${f.exact ? `<div class="field mt-5" style="max-width:220px"><label for="f-exactTime">${t('Arrive at', 'يوصل الساعة')}</label><input class="input" type="time" id="f-exactTime" name="exactTime" min="10:00" max="22:00" value="${f.exactTime}"></div>` : ''}
+          <span class="error" role="alert" style="margin-top:8px"></span>
+        </fieldset>
+        <fieldset class="fieldset"><legend>${t('Before delivery', 'قبل التوصيل')}</legend>
+          <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+            ${[['surprise', t('Don’t call the recipient', 'متتصلوش بالمستلم'), t('Keep it a surprise', 'خليها مفاجأة')], ['me', t('Call me instead', 'اتصلوا بيا أنا'), t('We coordinate with you', 'هننسّق معاك')], ['recipient', t('Call the recipient', 'اتصلوا بالمستلم'), t('To confirm they’re home', 'عشان نتأكد إنه موجود')]]
+              .map(([v, a, b]) => `<label class="tile"><input type="radio" name="call" value="${v}" ${f.call === v ? 'checked' : ''}><span class="t-main">${a}</span><span class="t-sub">${b}</span></label>`).join('')}
+          </div>
+          <div class="field mt-5"><label for="f-instructions">${t('Notes for the courier', 'ملاحظات للمندوب')} <span class="muted" style="font-weight:400">${t('(optional)', '(اختياري)')}</span></label><input class="input" id="f-instructions" name="instructions" value="${esc(f.instructions)}" placeholder="${t('e.g. Leave with the doorman', 'مثال: سيبه مع البواب')}"></div>
+        </fieldset>
+        <div class="step-actions"><a class="btn btn--ghost" href="shop.html">${icon('arrow', 'back-arrow')} ${t('Keep shopping', 'كمّل تسوّق')}</a><button type="button" class="btn" data-next>${t('Continue to card message', 'كمّل لرسالة الكارت')} ${icon('arrow', 'flip-rtl')}</button></div>
+      </section>`;
+    }
+
+    function pane2() {
+      const sugg = RR.lang === 'ar' ? ['كل سنة وانتي طيبة ❤️', 'بحبك أكتر من أي وقت', 'مبروك! تستاهل كل خير', 'آسف… سامحيني', 'رمضان كريم'] : ['Happy anniversary, my love ❤️', 'Happy birthday! You deserve the world', 'Congratulations, so proud of you', 'I’m sorry. Forgive me?', 'Thinking of you today'];
+      return `<section class="panel step-pane ${step === 2 ? 'is-current' : ''}" aria-labelledby="h2s">
+        <h2 id="h2s"><span class="num">2</span>${t('Write your card', 'اكتب الكارت')}</h2>
+        <p class="panel-sub">${t('Printed on a gold-edged card and tucked into the arrangement. Free.', 'بيتطبع على كارت بإطار ذهبي وبيتحط مع الورد. مجاناً.')}</p>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start">
+          <div class="stack">
+            <div class="field" data-field="message"><label for="f-message">${t('Your message', 'رسالتك')} <span class="muted" style="font-weight:400">${t('(optional)', '(اختياري)')}</span></label>
+              <textarea class="textarea" id="f-message" name="message" maxlength="250" rows="5" placeholder="${t('Write from the heart…', 'اكتب من قلبك…')}">${esc(f.message)}</textarea>
+              <div class="counter" id="counter" aria-live="polite">${f.message.length}/250</div><span class="error" role="alert"></span></div>
+            <div><span class="label">${t('Need inspiration?', 'محتاج فكرة؟')}</span><div class="suggestions mt-5" style="margin-top:8px">${sugg.map((s) => `<button type="button" class="chip" data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+            <div class="field"><label for="f-signature">${t('Sign it as', 'التوقيع')} <span class="muted" style="font-weight:400">${t('(optional)', '(اختياري)')}</span></label><input class="input" id="f-signature" name="signature" value="${esc(f.signature)}" ${f.anonymous ? 'disabled' : ''} placeholder="${t('e.g. Omar', 'مثال: عمر')}"></div>
+            <label class="check"><input type="checkbox" id="f-anonymous" ${f.anonymous ? 'checked' : ''}><span>${t('Send anonymously. We won’t reveal your name.', 'ابعتها من غير اسم. مش هنقول اسمك.')}</span></label>
+          </div>
+          <div><span class="label">${t('Preview', 'معاينة')}</span><div class="gift-card-preview mt-5" style="margin-top:8px" aria-live="polite">${RR.ROSE_LOGO.replace('brand-mark', 'logo')}<div class="msg ${f.message ? '' : 'is-empty'}" id="pv-msg">${esc(f.message || t('Your message will appear here', 'رسالتك هتظهر هنا'))}</div><div class="sig" id="pv-sig">${f.anonymous ? t('— With love', '— مع حبي') : f.signature ? '— ' + esc(f.signature) : ''}</div></div></div>
+        </div>
+        <div class="step-actions"><button type="button" class="btn btn--ghost" data-back>${t('Back', 'رجوع')}</button><button type="button" class="btn" data-next>${t('Continue to payment', 'كمّل للدفع')} ${icon('arrow', 'flip-rtl')}</button></div>
+      </section>`;
+    }
+
+    function pane3() {
+      const T = totals();
+      const pays = [
+        ['card', 'card', t('Credit / debit card', 'كارت بنكي'), 'Visa · Mastercard · Meeza'],
+        ['wallet', 'wallet', t('Mobile wallet', 'محفظة موبايل'), 'Vodafone Cash · Orange · Etisalat'],
+        ['instapay', 'bolt', 'InstaPay', t('Instant bank transfer', 'تحويل بنكي فوري')],
+        ['cod', 'cash', t('Cash on delivery', 'الدفع عند الاستلام'), t(`${D.settings.depositPercent}% deposit online now`, `عربون ${D.settings.depositPercent}٪ أونلاين دلوقتي`)]
+      ];
+      return `<section class="panel step-pane ${step === 3 ? 'is-current' : ''}" aria-labelledby="h3s">
+        <h2 id="h3s"><span class="num">3</span>${t('Your details & payment', 'بياناتك والدفع')}</h2>
+        <p class="panel-sub">${t('We send the confirmation, the photo before dispatch and live updates to you.', 'هنبعتلك التأكيد وصورة قبل الشحن والتحديثات أول بأول.')}</p>
+        <fieldset class="fieldset"><legend>${t('Sender (you)', 'المرسل (إنت)')}</legend><div class="form-grid cols-2">
+          ${field('sName', t('Your name', 'اسمك'), { req: true, ac: 'name', ph: t('e.g. Omar Khaled', 'مثال: عمر خالد') })}
+          ${field('sPhone', t('Your phone / WhatsApp', 'تليفونك / واتساب'), { req: true, type: 'tel', inputmode: 'tel', ac: 'tel', ph: '+20 10 1234 5678', dir: 'ltr', hint: t('Ordering from abroad? Any country code works.', 'بتطلب من بره مصر؟ أي كود دولة ينفع.') })}
+          ${field('sEmail', t('Email', 'الإيميل'), { type: 'email', ac: 'email', span: true, dir: 'ltr', ph: 'name@example.com', hint: t('For your receipt. We never share it.', 'للإيصال بس. مش هنشاركه مع حد.') })}
+        </div></fieldset>
+        <fieldset class="fieldset"><legend>${t('Payment method', 'طريقة الدفع')}</legend>
+          <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${pays.map(([v, ic, a, b]) => {
+            const logos = { card: ['visa', 'mastercard', 'meeza', 'applepay'], wallet: ['vodafone'], instapay: ['instapay'], cod: ['cod'] }[v];
+            return `<label class="tile pay-tile" style="align-items:flex-start"><input type="radio" name="pay" value="${v}" ${f.pay === v ? 'checked' : ''}><span><span class="t-main">${a}</span><br><span class="t-sub">${b}</span>${RR.payLogos(logos)}</span></label>`;
+          }).join('')}</div>
+          ${f.pay === 'cod' ? `<div class="note mt-5">${icon('info')}<span>${t(`Every arrangement is made especially for you, so we take a ${D.settings.depositPercent}% deposit (<strong>${fmt(T.deposit)}</strong>) online now. You pay the remaining <strong>${fmt(T.due)}</strong> in cash to the courier.`, `كل تنسيق بيتعمل مخصوص ليك، فبناخد عربون ${D.settings.depositPercent}٪ (<strong>${fmt(T.deposit)}</strong>) أونلاين دلوقتي، والباقي <strong>${fmt(T.due)}</strong> كاش للمندوب.`)}</span></div>` : ''}
+        </fieldset>
+        <div class="step-actions"><button type="button" class="btn btn--ghost" data-back>${t('Back', 'رجوع')}</button><button type="button" class="btn" data-next>${t('Review order', 'مراجعة الطلب')} ${icon('arrow', 'flip-rtl')}</button></div>
+      </section>`;
+    }
+
+    function pane4() {
+      const z = D.zones.find((x) => x.key === f.zone);
+      const d = new Date(f.date + 'T00:00:00');
+      const when = d.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + (f.exact ? t('at ', 'الساعة ') + f.exactTime : slotLabel(D.slots[f.slot] || D.slots[0]));
+      const callTxt = { surprise: t('Don’t call the recipient (surprise)', 'متتصلوش بالمستلم (مفاجأة)'), me: t('Call me instead', 'اتصلوا بيا أنا'), recipient: t('Call the recipient', 'اتصلوا بالمستلم') }[f.call];
+      const payTxt = { card: t('Card', 'كارت بنكي'), wallet: t('Mobile wallet', 'محفظة موبايل'), instapay: 'InstaPay', cod: t('Cash on delivery + 50% deposit', 'كاش عند الاستلام + عربون ٥٠٪') }[f.pay];
+      const row = (k, v, go) => `<div class="review-item"><span class="k">${k}</span><span class="v">${v}</span><button type="button" class="link-btn" data-goto="${go}">${t('Edit', 'تعديل')}</button></div>`;
+      return `<section class="panel step-pane ${step === 4 ? 'is-current' : ''}" aria-labelledby="h4s">
+        <h2 id="h4s"><span class="num">4</span>${t('Review & place order', 'راجع وأكّد الطلب')}</h2>
+        <div class="review-list mt-5">
+          ${row(t('Recipient', 'المستلم'), f.selfRecipient ? t('You', 'إنت') + ' · ' + esc(f.sName) : esc(f.rName) + ' · <span dir="ltr">+20 ' + esc(f.rPhone) + '</span>', 1)}
+          ${row(t('Address', 'العنوان'), `${esc(nameOf(z))}, ${esc(f.area)}, ${esc(f.street)}, ${t('Bldg', 'عمارة')} ${esc(f.building)}${f.floor ? ', ' + t('Floor', 'دور') + ' ' + esc(f.floor) : ''}${f.apt ? ', ' + t('Apt', 'شقة') + ' ' + esc(f.apt) : ''}`, 1)}
+          ${row(t('Delivery', 'التوصيل'), esc(when), 1)}
+          ${row(t('Before delivery', 'قبل التوصيل'), callTxt, 1)}
+          ${row(t('Card message', 'رسالة الكارت'), f.message ? '“' + esc(f.message) + '”' + (f.anonymous ? ' · ' + t('Anonymous', 'بدون اسم') : f.signature ? ' · — ' + esc(f.signature) : '') : `<span class="muted">${t('No message', 'بدون رسالة')}</span>`, 2)}
+          ${row(t('Sender', 'المرسل'), esc(f.sName) + ' · <span dir="ltr">' + esc(f.sPhone) + '</span>', 3)}
+          ${row(t('Payment', 'الدفع'), payTxt, 3)}
+        </div>
+        <div class="policy-box mt-5" data-field="agree">
+          <strong>${t('Before you confirm', 'قبل ما تأكّد')}</strong>
+          <ul><li>${t('You can change or cancel within <strong>1 hour</strong> of placing the order.', 'تقدر تعدّل أو تلغي خلال <strong>ساعة</strong> من الطلب.')}</li>
+            <li>${t('Fresh flowers are prepared especially for you and can’t be refunded once preparation starts.', 'الورد الطبيعي بيتجهز مخصوص ليك ومينفعش استرداده بعد ما التجهيز يبدأ.')}</li>
+            <li>${t('Please report any damage while the courier is present.', 'بلّغ عن أي تلف والمندوب موجود.')}</li></ul>
+          <label class="check"><input type="checkbox" id="f-agree" ${f.agree ? 'checked' : ''}><span>${t('I agree to the <a href="faq.html#payment" target="_blank" style="color:var(--accent-text);text-decoration:underline">delivery & cancellation policy</a>', 'أوافق على <a href="faq.html#payment" target="_blank" style="color:var(--accent-text);text-decoration:underline">سياسة التوصيل والإلغاء</a>')}</span></label>
+          <span class="error" role="alert" style="margin-top:8px"></span>
+        </div>
+        <div class="step-actions"><button type="button" class="btn btn--ghost" data-back>${t('Back', 'رجوع')}</button><button type="button" class="btn" id="place">${icon('lock')}${f.pay === 'cod' ? t(`Pay deposit ${fmt(totals().deposit)}`, `ادفع العربون ${fmt(totals().deposit)}`) : t(`Pay ${fmt(totals().grand)}`, `ادفع ${fmt(totals().grand)}`)}</button></div>
+      </section>`;
+    }
+
+    function summary() {
+      const T = totals();
+      return `<aside class="panel summary" aria-labelledby="sum-h">
+        <h2 id="sum-h" style="font-size:var(--fs-lg)">${t('Order summary', 'ملخص الطلب')}</h2>
+        ${seeded ? `<div class="note note--warn" style="margin-bottom:var(--s-4)">${icon('info')}<span>${t('Demo items were added so you can try the flow.', 'اتضافت منتجات للتجربة عشان تشوف خطوات الطلب.')}</span></div>` : ''}
+        <div class="summary-items">${RR.cart.map((l) => { const p = RR.byId(l.id); return `<div class="summary-item"><img src="${p.img}" alt="" width="56" height="68" loading="lazy"><div><strong>${esc(nameOf(p))}</strong><div class="q">${esc(RR.lineMeta(l))}${RR.lineMeta(l) ? ' · ' : ''}${t('Qty', 'الكمية')} ${l.qty}</div></div><span class="price">${fmt(RR.lineUnitPrice(l) * l.qty)}</span></div>`; }).join('')}</div>
+        <div class="promo"><label class="sr-only" for="promo">${t('Promo code', 'كود الخصم')}</label><input class="input" id="promo" placeholder="${t('Promo code (try ROSE10)', 'كود خصم (جرّب ROSE10)')}" value="${esc(f.promo)}" dir="ltr"><button type="button" class="btn btn--ghost btn--sm" id="apply-promo" style="min-height:44px">${t('Apply', 'تطبيق')}</button></div>
+        ${promoState ? `<p class="promo-msg ${promoState.ok ? 'ok' : 'err'}" role="status">${promoState.msg}</p>` : ''}
+        <div class="totals">
+          <div><span>${t('Subtotal', 'المجموع الفرعي')}</span><span>${fmt(T.sub)}</span></div>
+          <div><span>${t('Delivery', 'التوصيل')} · ${esc(nameOf(D.zones.find((z) => z.key === f.zone)))}</span><span>${fmt(T.delivery)}</span></div>
+          ${T.exact ? `<div><span>${t('Exact time', 'ميعاد محدد')}</span><span>${fmt(T.exact)}</span></div>` : ''}
+          ${T.discount ? `<div class="discount"><span>${t('Discount', 'الخصم')} (${esc(f.promo.toUpperCase())})</span><span>−${fmt(T.discount)}</span></div>` : ''}
+          <div class="grand"><span>${t('Total', 'الإجمالي')}</span><span>${fmt(T.grand)}</span></div>
+          ${f.pay === 'cod' ? `<div class="deposit"><span>${t('Pay now (deposit)', 'تدفع دلوقتي (عربون)')}</span><span>${fmt(T.deposit)}</span></div><div><span>${t('Due on delivery (cash)', 'الباقي عند الاستلام (كاش)')}</span><span>${fmt(T.due)}</span></div>` : ''}
+        </div>
+        <div class="note mt-5">${icon('camera')}<span>${t('You’ll get a photo of your arrangement on WhatsApp before it leaves.', 'هتوصلك صورة التنسيق على واتساب قبل ما يخرج.')}</span></div>
+      </aside>`;
+    }
+
+    function render() {
+      main.innerHTML = `<div class="checkout-layout"><div>${stepper()}<form novalidate id="co-form" onsubmit="return false">${pane1()}${pane2()}${pane3()}${pane4()}</form></div>${summary()}</div>`;
+    }
+
+    function success() {
+      const T = totals();
+      const no = 'RR-' + new Date().getFullYear() + '-' + String(Math.floor(100000 + Math.random() * 899999));
+      const deadline = new Date(Date.now() + D.settings.cancelWindowMinutes * 60000);
+      const order = { no, f: { ...f }, items: RR.cart.slice(), totals: T, placed: Date.now(), deadline: deadline.getTime() };
+      RR.LS.set('rr_last_order', order); RR.clearCart(); RR.LS.set('rr_checkout', { ...f, message: '', signature: '', agree: false });
+      const d = new Date(f.date + 'T00:00:00');
+      main.innerHTML = `<div class="success-hero">
+        <div class="ok-ring">${icon('check')}</div>
+        <h1 style="font-size:var(--fs-2xl)">${t('Thank you! Your flowers are booked.', 'شكراً! الورد اتحجز.')}</h1>
+        <p class="muted">${t('Order number', 'رقم الطلب')}</p><p class="order-no">${no}</p>
+        <div class="panel mt-6" style="text-align:start"><div class="review-list">
+          <div class="review-item"><span class="k">${t('Delivery', 'التوصيل')}</span><span class="v">${d.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' })} · ${f.exact ? f.exactTime : slotLabel(D.slots[f.slot])}</span></div>
+          <div class="review-item"><span class="k">${t('To', 'إلى')}</span><span class="v">${esc(f.selfRecipient ? f.sName : f.rName)}</span></div>
+          <div class="review-item"><span class="k">${t('Paid', 'المدفوع')}</span><span class="v">${fmt(T.deposit)}${T.due ? ' · ' + t('Due on delivery', 'الباقي عند الاستلام') + ' ' + fmt(T.due) : ''}</span></div>
+        </div>
+        <div class="note mt-5">${icon('clock')}<span>${t(`Need to change something? You can edit or cancel until <strong>${deadline.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</strong> on WhatsApp.`, `محتاج تعدّل حاجة؟ تقدر تعدّل أو تلغي لحد الساعة <strong>${deadline.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</strong> على واتساب.`)}</span></div>
+        <div class="note mt-5">${icon('camera')}<span>${t('We’ll WhatsApp you a photo before dispatch, plus status updates.', 'هنبعتلك صورة على واتساب قبل الشحن، وتحديثات بحالة الطلب.')}</span></div></div>
+        <div class="flex wrap mt-6" style="justify-content:center"><a class="btn" href="track.html?order=${no}">${icon('package')}${t('Track your order', 'تتبع طلبك')}</a><a class="btn btn--ghost" href="index.html">${t('Back to home', 'الرجوع للرئيسية')}</a></div>
+      </div>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      RR.petals();
+    }
+
+    /* ---------- events ---------- */
+    main.addEventListener('input', (e) => {
+      const el = e.target; const k = el.name || el.id.replace('f-', '');
+      if (el.type === 'radio' || el.type === 'checkbox') return;
+      if (k in f) { f[k] = el.value; save(); el.closest('.field')?.classList.remove('is-invalid'); }
+      if (k === 'message') {
+        const c = document.getElementById('counter'); c.textContent = `${el.value.length}/250`; c.classList.toggle('is-near', el.value.length > 220);
+        const pv = document.getElementById('pv-msg'); pv.textContent = el.value || t('Your message will appear here', 'رسالتك هتظهر هنا'); pv.classList.toggle('is-empty', !el.value);
+      }
+      if (k === 'signature') document.getElementById('pv-sig').textContent = el.value ? '— ' + el.value : '';
+    });
+    main.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.name === 'date') { f.date = el.value; f.slot = null; save(); render(); document.querySelector('[data-field="slot"]').scrollIntoView({ block: 'nearest' }); }
+      else if (el.name === 'slot') { f.slot = +el.value; save(); el.closest('[data-field]').classList.remove('is-invalid'); }
+      else if (el.name === 'call') { f.call = el.value; save(); }
+      else if (el.name === 'pay') { f.pay = el.value; save(); render(); }
+      else if (el.id === 'f-zone') { f.zone = el.value; RR.LS.set('rr_zone', f.zone); save(); render(); }
+      else if (el.id === 'f-selfRecipient') { f.selfRecipient = el.checked; save(); document.getElementById('recipient-fs').hidden = el.checked; }
+      else if (el.id === 'f-exact') { f.exact = el.checked; save(); render(); }
+      else if (el.id === 'f-exactTime') { f.exactTime = el.value; save(); }
+      else if (el.id === 'f-anonymous') { f.anonymous = el.checked; save(); render(); }
+      else if (el.id === 'f-agree') { f.agree = el.checked; el.closest('[data-field]').classList.remove('is-invalid'); }
+    });
+    main.addEventListener('focusout', (e) => {
+      const wrap = e.target.closest('[data-field]'); if (!wrap) return;
+      const k = wrap.dataset.field; const rule = Object.values(RULES).flat().find((r) => r[0] === k);
+      if (rule && e.target.value !== '' && !rule[1](String(f[k] ?? ''))) { wrap.classList.add('is-invalid'); wrap.querySelector('.error').innerHTML = icon('alert') + t(rule[2][0], rule[2][1]); }
+    });
+    main.addEventListener('click', (e) => {
+      const sg = e.target.closest('[data-sugg]');
+      if (sg) { f.message = sg.dataset.sugg; save(); render(); document.getElementById('f-message').focus(); return; }
+      if (e.target.closest('[data-next]')) { if (validate(step)) { step++; render(); main.scrollIntoView({ behavior: 'smooth' }); document.querySelector('.step-pane.is-current h2')?.focus?.(); } return; }
+      if (e.target.closest('[data-back]')) { step--; render(); main.scrollIntoView({ behavior: 'smooth' }); return; }
+      const go = e.target.closest('[data-goto]'); if (go && +go.dataset.goto < step) { step = +go.dataset.goto; render(); return; }
+      if (e.target.closest('#apply-promo')) {
+        f.promo = document.getElementById('promo').value.trim(); save();
+        const c = f.promo.toUpperCase();
+        promoState = c === 'ROSE10' ? { ok: true, type: 'percent', msg: t('ROSE10 applied: 10% off (up to 500 EGP)', 'تم تطبيق ROSE10: خصم ١٠٪ (لحد ٥٠٠ ج.م)') }
+          : c === 'FREEDEL' ? { ok: true, type: 'free', msg: t('FREEDEL applied: free delivery', 'تم تطبيق FREEDEL: توصيل مجاني') }
+          : !c ? null : { ok: false, msg: t('This code isn’t valid or has expired. Check the spelling or try another code.', 'الكود ده مش صحيح أو انتهى. اتأكد من الكتابة أو جرّب كود تاني.') };
+        render(); return;
+      }
+      if (e.target.closest('#place')) {
+        if (!validate(4)) return;
+        const btn = e.target.closest('#place'); btn.disabled = true; btn.innerHTML = t('Processing payment…', 'جاري الدفع…');
+        setTimeout(success, 900);
+      }
+    });
+
+    render();
+    RR.onChange((w) => { if (w !== 'cart') render(); });
+  });
+  </script>
+</body>
+</html>

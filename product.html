@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Rolls Rose</title>
+  <meta name="description" content="">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/shop-track.css">
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+</head>
+<body data-shell="full">
+  <a class="skip-link" href="#main" data-en="Skip to content" data-ar="تخطي إلى المحتوى">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <nav class="crumbs" aria-label="Breadcrumb" id="crumbs"></nav>
+    <div class="pdp2">
+      <div class="pdp2-gallery" id="gallery"></div>
+      <div class="pdp2-info" id="info"></div>
+    </div>
+
+    <section class="pdp2-tabs" id="details" aria-label="Product details"></section>
+
+    <section class="section" aria-labelledby="prev-title">
+      <div class="section-head"><h2 id="prev-title" style="font-size:var(--fs-xl);margin:0"></h2><div class="rating-summary"><span class="big">4.9</span><span class="stars" aria-hidden="true">★★★★★</span></div></div>
+      <div class="reviews" id="p-reviews"></div>
+    </section>
+
+    <section class="section" style="padding-top:0" aria-labelledby="rel-title">
+      <div class="section-head"><h2 id="rel-title" style="font-size:var(--fs-xl);margin:0"></h2></div>
+      <div class="grid-products" id="related"></div>
+    </section>
+  </main>
+
+  <div class="sticky-buy" id="sticky-buy" aria-hidden="true"></div>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+    (function () {
+      var id = +new URLSearchParams(location.search).get('id') || 104;
+      if (!window.RR_DATA.products.some(function (p) { return p.id === id; })) id = 104;
+      document.body.dataset.product = id;
+    })();
+  </script>
+  <script src="assets/js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const { D, t, nameOf, fmt, productCard, icon, esc, stars } = RR;
+    const p = RR.byId(document.body.dataset.product);
+    const gallery = p.gallery || [p.img];
+    const sel = { v: p.variants ? Math.max(0, p.variants.findIndex((v) => v.roses === 50)) : 0, qty: 1, addons: new Set(), img: 0, zone: RR.LS.get('rr_zone', 'cairo'), tab: 'details' };
+
+    const price = () => (p.variants ? p.variants[sel.v].price : p.price);
+    const was = () => (p.variants ? p.variants[sel.v].was : p.was);
+    const roses = () => (p.variants ? p.variants[sel.v].roses : p.roses);
+    const total = () => (price() + [...sel.addons].reduce((s, k) => s + D.addOns.find((a) => a.key === k).price, 0)) * sel.qty;
+    const colorNames = () => p.colors.map((c) => nameOf(D.colors.find((x) => x.key === c))).join(t(', ', '، '));
+    const typeName = () => nameOf(D.types.find((x) => x.key === p.type));
+    const cat = D.categories.find((c) => c.key === p.cat);
+
+    const sticky = document.getElementById('sticky-buy');
+    const io = new IntersectionObserver(([en]) => { const show = !en.isIntersecting && en.boundingClientRect.top < 0; sticky.classList.toggle('is-visible', show); sticky.setAttribute('aria-hidden', !show); });
+
+    function seo() {
+      document.title = t(`${p.en}: ${roses() ? roses() + ' ' : ''}${colorNames()} roses ${typeName().toLowerCase()} | Rolls Rose Cairo`, `${p.ar} | ${typeName()} ورد ${colorNames()} | رولز روز القاهرة`);
+      document.querySelector('meta[name=description]').content = t(`${p.en}, a hand-arranged ${typeName().toLowerCase()} from ${fmt(p.price)}. Delivered across Cairo & Giza in a 2-hour slot, with a free card and a photo before dispatch.`, `${p.ar}، ${typeName()} متنسّق باليد من ${fmt(p.price)}. توصيل في القاهرة والجيزة في فترة ساعتين، مع كارت مجاني وصورة قبل الشحن.`);
+      let ld = document.getElementById('ld-product');
+      if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'ld-product'; document.head.appendChild(ld); }
+      ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.en, image: gallery, sku: 'RR-' + p.id, brand: { '@type': 'Brand', name: 'Rolls Rose' }, description: p.descEn || '', aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', reviewCount: '38' }, offers: { '@type': 'Offer', priceCurrency: 'EGP', price: price(), availability: 'https://schema.org/InStock', url: 'https://rollsroseeg.com/en/' + p.slug } });
+    }
+
+    function renderGallery() {
+      document.getElementById('gallery').innerHTML = `
+        <div class="pdp2-main"><img id="main-img" src="${gallery[sel.img]}" alt="${esc(nameOf(p))}: ${esc(roses() ? roses() + ' ' : '')}${esc(colorNames())} ${esc(typeName())}" width="600" height="600" fetchpriority="high">
+          ${was() ? `<span class="pill pill--sale pdp2-badge"><bdi dir="ltr">-${Math.round((1 - price() / was()) * 100)}%</bdi></span>` : ''}
+          <button type="button" class="icon-btn card-fav pdp2-fav" data-fav="${p.id}" aria-pressed="${(RR.LS.get('rr_wish', [])).includes(p.id)}" aria-label="${t('Save to wishlist', 'أضف للمفضلة')}">${icon('heart')}</button></div>
+        ${gallery.length > 1 ? `<div class="pdp2-thumbs" role="tablist" aria-label="${t('Product photos', 'صور المنتج')}">${gallery.map((g, i) => `<button type="button" role="tab" data-img="${i}" aria-selected="${i === sel.img}" aria-label="${t('Photo', 'صورة')} ${i + 1}"><img src="${g}" alt="" width="64" height="64" loading="lazy"></button>`).join('')}</div>` : ''}`;
+    }
+
+    function renderInfo() {
+      const c = RR.cutoffInfo(); const z = D.zones.find((x) => x.key === sel.zone);
+      const save = was() ? was() - price() : 0;
+      document.getElementById('crumbs').innerHTML = `<a href="index.html">${t('Home', 'الرئيسية')}</a><span class="sep">/</span><a href="shop.html?cat=${cat.key}">${esc(nameOf(cat))}</a><span class="sep">/</span><span aria-current="page">${esc(nameOf(p))}</span>`;
+      document.getElementById('info').innerHTML = `
+        <div class="pdp2-head">
+          <div class="pdp2-tags"><a class="pill pill--rose" href="shop.html?cat=${cat.key}">${esc(nameOf(cat))}</a>${p.best ? `<span class="pill pill--gold">${icon('star')}${t('Bestseller', 'الأكثر مبيعاً')}</span>` : ''}</div>
+          <h1>${esc(nameOf(p))}</h1>
+          <a href="#prev-title" class="rating"><span class="stars" aria-hidden="true">${stars(5)}</span><strong>4.9</strong><span>(${t('38 reviews', '٣٨ تقييم')})</span></a>
+        </div>
+        <div class="pdp2-price"><span class="price" id="price">${fmt(price())}</span>${was() ? `<span class="was">${fmt(was())}</span><span class="pill pill--ok">${t('Save', 'وفّر')} ${fmt(save)}</span>` : ''}</div>
+        <p class="pdp2-desc">${esc(t(p.descEn || `Hand-arranged ${colorNames().toLowerCase()} ${typeName().toLowerCase()}${roses() ? ` with ${roses()} premium roses` : ''}, made on the day of delivery.`, p.descAr || `${typeName()} ${colorNames()} متنسّق باليد${roses() ? ` من ${roses()} وردة فاخرة` : ''}، بيتعمل يوم التوصيل.`))}</p>
+
+        ${p.variants ? `<div class="pdp2-block" role="radiogroup" aria-labelledby="size-l"><span class="pdp2-label" id="size-l">${t('Size', 'الحجم')}</span>
+          <div class="pdp2-sizes">${p.variants.map((v, i) => `<label class="pdp2-size"><input class="fx" type="radio" name="variant" value="${i}" ${i === sel.v ? 'checked' : ''}><strong>${esc(nameOf(v))}</strong><span>${fmt(v.price)}</span></label>`).join('')}</div></div>` : ''}
+
+        <div class="pdp2-block pdp2-delivery">
+          <div class="pdp2-row">${icon('truck')}<label for="zone">${t('Deliver to', 'التوصيل إلى')}</label>
+            <select class="pdp2-select" id="zone">${D.zones.map((zz) => `<option value="${zz.key}" ${zz.key === sel.zone ? 'selected' : ''}>${esc(nameOf(zz))}</option>`).join('')}</select>
+            <span class="pdp2-fee">${fmt(z.fee)}</span></div>
+          <div class="pdp2-row pdp2-eta">${icon('clock')}<span>${p.cat === 'wedding'
+            ? t('Made to order. <strong>Book 48 hours ahead.</strong>', 'بيتعمل حسب الطلب. <strong>احجز قبلها بـ ٤٨ ساعة.</strong>')
+            : c.sameDay ? t(`<strong>Today</strong> if you order within <span class="countdown">${c.text}</span>`, `<strong>يوصل النهارده</strong> لو طلبت خلال <span class="countdown">${c.text}</span>`)
+            : t('<strong>Tomorrow</strong> from 10 AM', '<strong>يوصل بكرة</strong> من ١٠ الصبح')}</span></div>
+        </div>
+
+        <div class="pdp2-block"><span class="pdp2-label">${t('Add to the gift', 'زوّد على الهدية')} <span class="muted">${t('(optional)', '(اختياري)')}</span></span>
+          <div class="pdp2-addons">${D.addOns.slice(0, 3).map((a) => `<label class="pdp2-addon"><input class="fx" type="checkbox" data-addon="${a.key}" ${sel.addons.has(a.key) ? 'checked' : ''}><span class="ic">${icon(a.icon)}</span><span class="name">${esc(nameOf(a))}</span><span class="pp">+${fmt(a.price)}</span><span class="tick">${icon('check')}</span></label>`).join('')}</div></div>
+
+        <div class="pdp2-buy" id="buy-row">
+          <div class="qty" role="group" aria-label="${t('Quantity', 'الكمية')}"><button type="button" data-pq="-1" aria-label="${t('Decrease', 'تقليل')}">${icon('minus')}</button><output id="qty">${sel.qty}</output><button type="button" data-pq="1" aria-label="${t('Increase', 'زيادة')}">${icon('plus')}</button></div>
+          <button type="button" class="btn" id="add-btn">${icon('bag')}<span>${t('Add to cart', 'أضف للسلة')}</span><span class="pdp2-total" id="total">${fmt(total())}</span></button>
+        </div>
+        <div class="pdp2-meta">
+          <a href="https://wa.me/${D.settings.whatsapp}?text=${encodeURIComponent(t(`Hi Rolls Rose, I'm interested in ${p.en}: ${location.href}`, `أهلاً رولز روز، مهتم بـ ${p.ar}: ${location.href}`))}" target="_blank" rel="noopener">${icon('whatsapp')}${t('Ask on WhatsApp', 'اسأل على واتساب')}</a>
+          <span>${icon('camera')}${t('Photo before dispatch', 'صورة قبل الشحن')}</span>
+          <span>${icon('shield')}${t('Secure payment', 'دفع آمن')}</span>
+        </div>`;
+      document.getElementById('sticky-buy').innerHTML = `<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nameOf(p))}</div><span class="price">${fmt(total())}</span></div><button type="button" class="btn btn--sm" data-sticky-add>${icon('bag')}${t('Add', 'أضف')}</button>`;
+      io.disconnect(); io.observe(document.getElementById('buy-row'));
+      seo();
+    }
+
+    function renderTabs() {
+      const TABS = [['details', t('Details', 'التفاصيل')], ['care', t('Care', 'العناية')], ['delivery', t('Delivery & cancellation', 'التوصيل والإلغاء')]];
+      const panels = {
+        details: `<dl class="facts">${roses() ? `<dt>${t('Roses', 'عدد الورد')}</dt><dd>${roses()}</dd>` : ''}
+          <dt>${t('Flowers', 'نوع الورد')}</dt><dd>${t(p.statement ? 'Imported Dutch roses' : 'Premium roses, gypsophila', p.statement ? 'ورد هولندي مستورد' : 'ورد فاخر، جبسوفيلا')}</dd>
+          <dt>${t('Color', 'اللون')}</dt><dd>${esc(colorNames())}</dd><dt>${t('Style', 'الشكل')}</dt><dd>${esc(typeName())}</dd>
+          <dt>${t('Approx. size', 'المقاس تقريباً')}</dt><dd dir="ltr" style="text-align:start">${roses() >= 100 ? '70 × 60 cm' : roses() >= 50 ? '60 × 45 cm' : '50 × 35 cm'}</dd></dl>
+          <p class="muted" style="font-size:var(--fs-xs);margin:14px 0 0">${t('Flowers are natural and may vary slightly by season.', 'الورد طبيعي وممكن يختلف شوية حسب الموسم.')}</p>`,
+        care: `<ul class="pdp2-list"><li>${t('Keep in a cool place away from direct sun.', 'حطه في مكان بارد بعيد عن الشمس.')}</li><li>${t('Trim stems at an angle every two days.', 'قص السيقان بشكل مائل كل يومين.')}</li><li>${t('Refresh the water daily. Roses last 5–7 days.', 'غيّر الميه كل يوم. الورد بيعيش من ٥ لـ ٧ أيام.')}</li></ul>`,
+        delivery: `<ul class="pdp2-list"><li>${t('Cairo & Giza, daily 10 AM – 10 PM, in 2-hour slots.', 'القاهرة والجيزة يومياً من ١٠ ص لـ ١٠ م في فترات ساعتين.')}</li><li>${t('Change or cancel within 1 hour of ordering.', 'تعديل أو إلغاء خلال ساعة من الطلب.')}</li><li>${t('Report any damage while the courier is present.', 'بلّغ عن أي تلف والمندوب موجود.')} <a href="faq.html#payment">${t('Full policy', 'السياسة كاملة')}</a></li></ul>`
+      };
+      document.getElementById('details').innerHTML = `<div class="pdp2-tablist" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${sel.tab === k}" tabindex="${sel.tab === k ? 0 : -1}" data-tab="${k}">${l}</button>`).join('')}</div>
+        <div class="pdp2-panel" role="tabpanel" id="panel-${sel.tab}" aria-labelledby="tab-${sel.tab}">${panels[sel.tab]}</div>`;
+    }
+
+    function renderBelow() {
+      document.getElementById('prev-title').textContent = t('Reviews', 'التقييمات');
+      document.getElementById('rel-title').textContent = t('You may also like', 'ممكن يعجبك كمان');
+      const rv = D.reviews.slice().sort((a, b) => (b.product === p.id) - (a.product === p.id)).slice(0, 3);
+      document.getElementById('p-reviews').innerHTML = rv.map((r) => `<figure class="review"><div class="stars">${stars(r.rating)}</div><p>“${esc(t(r.en, r.ar))}”</p><figcaption class="who"><span class="avatar">${r.name[0]}</span><span><strong>${esc(r.name)}</strong><br><span class="muted" style="font-size:var(--fs-xs)">${esc(r.area)} · ${r.date}</span></span></figcaption></figure>`).join('');
+      const band = D.products.filter((x) => x.id !== p.id && (x.cat === p.cat || x.occasions.some((o) => p.occasions.includes(o)))).sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price)).slice(0, 4);
+      document.getElementById('related').innerHTML = band.map((x) => productCard(x)).join('');
+    }
+
+    const refreshPrice = () => {
+      document.getElementById('price').textContent = fmt(price());
+      document.getElementById('total').textContent = fmt(total());
+      document.querySelector('#sticky-buy .price').textContent = fmt(total());
+      document.getElementById('qty').textContent = sel.qty;
+    };
+    const doAdd = () => RR.addToCart(p.id, sel.v, sel.qty, [...sel.addons]);
+
+    document.addEventListener('change', (e) => {
+      if (e.target.name === 'variant') { sel.v = +e.target.value; renderInfo(); renderGallery(); renderTabs(); }
+      if (e.target.dataset.addon) { e.target.checked ? sel.addons.add(e.target.dataset.addon) : sel.addons.delete(e.target.dataset.addon); refreshPrice(); }
+      if (e.target.id === 'zone') { sel.zone = e.target.value; RR.LS.set('rr_zone', sel.zone); renderInfo(); }
+    });
+    document.addEventListener('click', (e) => {
+      const q = e.target.closest('[data-pq]'); if (q) { sel.qty = Math.max(1, Math.min(20, sel.qty + +q.dataset.pq)); refreshPrice(); }
+      if (e.target.closest('#add-btn') || e.target.closest('[data-sticky-add]')) doAdd();
+      const im = e.target.closest('[data-img]'); if (im) { sel.img = +im.dataset.img; renderGallery(); }
+      const tb = e.target.closest('[data-tab]'); if (tb) { sel.tab = tb.dataset.tab; renderTabs(); document.getElementById('tab-' + sel.tab).focus(); }
+    });
+    document.getElementById('details').addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || !e.target.matches('[data-tab]')) return;
+      const keys = ['details', 'care', 'delivery']; const rtl = document.documentElement.dir === 'rtl';
+      const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+      sel.tab = keys[(keys.indexOf(sel.tab) + step + keys.length) % keys.length]; renderTabs(); document.getElementById('tab-' + sel.tab).focus();
+    });
+
+    const all = () => { renderGallery(); renderInfo(); renderTabs(); renderBelow(); };
+    all(); RR.onChange((w) => { if (w !== 'cart') all(); });
+    setInterval(() => { const cd = document.querySelector('.countdown'); const c = RR.cutoffInfo(); if (cd && c.sameDay) cd.textContent = c.text; }, 30000);
+  });
+  </script>
+</body>
+</html>

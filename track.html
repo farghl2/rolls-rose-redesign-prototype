@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en-title="Track your order | Rolls Rose" data-ar-title="تتبع طلبك | رولز روز">Track your order | Rolls Rose</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/shop-track.css">
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+</head>
+<body data-shell="full">
+  <a class="skip-link" href="#main" data-en="Skip to content" data-ar="تخطي إلى المحتوى">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main" class="container" style="max-width:980px"></main>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const { D, t, nameOf, fmt, icon, esc } = RR;
+    const main = document.getElementById('main');
+    const saved = RR.LS.get('rr_last_order', null);
+    const qNo = new URLSearchParams(location.search).get('order');
+
+    /* demo order, used when no order was placed in this browser */
+    const demo = {
+      no: 'RR-2026-418273', placed: Date.now() - 95 * 60000, deadline: Date.now() - 35 * 60000,
+      items: [{ id: 104, v: 0, qty: 1, addons: ['choc'] }],
+      f: { rName: 'Mona A.', zone: 'new-cairo', area: 'Fifth Settlement', date: null, slot: 3, exact: false, message: 'Happy anniversary, my love ❤️', signature: 'Omar', pay: 'card' },
+      totals: { grand: 13630, deposit: 13630, due: 0 }
+    };
+    const order = saved && (!qNo || saved.no === qNo) ? saved : demo;
+    const isDemo = order === demo;
+
+    function render() {
+      const elapsed = (Date.now() - order.placed) / 60000;
+      const stage = isDemo ? 3 : elapsed < 60 ? 1 : 2; // 0 placed, 1 confirmed, 2 preparing, 3 ready+photo, 4 out, 5 delivered
+      const f = order.f; const slot = D.slots[f.slot ?? 3];
+      const h = (x) => RR.lang === 'ar' ? (x > 12 ? x - 12 : x) + (x >= 12 ? ' م' : ' ص') : (x > 12 ? x - 12 : x) + (x >= 12 ? ' PM' : ' AM');
+      const steps = [
+        ['check', t('Order placed', 'تم الطلب'), new Date(order.placed).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })],
+        ['shield', t('Confirmed & paid', 'تم التأكيد والدفع'), t('Change or cancel until ', 'تعديل أو إلغاء لحد ') + new Date(order.deadline).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })],
+        ['flower', t('Being arranged', 'جاري التنسيق'), t('Our florists are hand-arranging your roses', 'منسقينا بيجهزوا الورد بإيديهم')],
+        ['camera', t('Ready: photo sent', 'جاهز: الصورة اتبعتت'), t('Sent to your WhatsApp', 'اتبعتت على الواتساب')],
+        ['truck', t('Out for delivery', 'في الطريق'), t(`Arriving ${h(slot.start)} – ${h(slot.end)}`, `هيوصل ${h(slot.start)} – ${h(slot.end)}`)],
+        ['home', t('Delivered', 'تم التوصيل'), t('We’ll ask you for a quick review', 'هنطلب منك تقييم سريع')]
+      ];
+      const first = RR.byId(order.items[0].id);
+      main.innerHTML = `
+        <nav class="crumbs"><a href="index.html">${t('Home', 'الرئيسية')}</a><span class="sep">/</span><span>${t('Track order', 'تتبع الطلب')}</span></nav>
+        <div class="page-title flex wrap between"><div><h1>${t('Track your order', 'تتبع طلبك')}</h1><p class="muted" style="margin:0">${t('Order', 'طلب')} <strong class="order-no" style="font-size:var(--fs-md)">${esc(order.no)}</strong></p></div>
+          <form class="track-find" role="search" onsubmit="location.href='track.html?order='+encodeURIComponent(this.q.value);return false"><label class="sr-only" for="q">${t('Order number', 'رقم الطلب')}</label>${icon('search')}<input id="q" name="q" placeholder="RR-2026-000000" dir="ltr" autocomplete="off"><button class="btn btn--sm">${t('Track', 'تتبّع')}</button></form></div>
+        ${isDemo ? `<div class="note note--warn" style="margin-bottom:var(--s-5)">${icon('info')}<span>${t('Showing a sample order. Place an order in checkout to see your own tracking.', 'ده طلب للعرض. اعمل طلب من صفحة الدفع عشان تشوف التتبع بتاعك.')}</span></div>` : ''}
+        <div class="track-grid">
+          <section class="panel" aria-labelledby="st-h"><h2 id="st-h" style="font-size:var(--fs-lg)">${t('Status', 'الحالة')}</h2>
+            <ol class="timeline mt-5">${steps.map(([ic, a, b], i) => `<li class="${i < stage ? 'is-done' : i === stage ? 'is-current' : ''}" ${i === stage ? 'aria-current="step"' : ''}><span class="dot">${icon(i < stage ? 'check' : ic)}</span><h3>${a}</h3><span class="t">${b}</span>
+              ${i === 3 && stage >= 3 ? `<figure class="dispatch-photo"><img src="${first.img}" alt="${t('Photo of your arrangement before dispatch', 'صورة التنسيق قبل الشحن')}" width="88" height="110" loading="lazy"><figcaption><strong>${t('Your arrangement is ready', 'التنسيق بتاعك جاهز')}</strong><span class="muted">${t('Photo sent to WhatsApp · 4:12 PM', 'الصورة اتبعتت على واتساب · ٤:١٢ م')}</span><a href="${first.img}" target="_blank" rel="noopener">${t('View full photo', 'شوف الصورة كاملة')}</a></figcaption></figure>` : ''}</li>`).join('')}</ol>
+          </section>
+          <section class="track-side">
+            <div class="panel"><h2 style="font-size:var(--fs-lg)">${t('Delivery', 'التوصيل')}</h2><div class="review-list mt-5">
+              <div class="review-item"><span class="k">${t('To', 'إلى')}</span><span class="v">${esc(f.rName || f.sName || '')} · ${esc(nameOf(D.zones.find((z) => z.key === f.zone)))}${f.area ? ', ' + esc(f.area) : ''}</span></div>
+              <div class="review-item"><span class="k">${t('Window', 'الميعاد')}</span><span class="v" dir="ltr" style="text-align:start">${f.exact ? f.exactTime : `${h(slot.start)} – ${h(slot.end)}`}</span></div>
+              <div class="review-item"><span class="k">${t('Card', 'الكارت')}</span><span class="v">${f.message ? '“' + esc(f.message) + '”' : '—'}</span></div>
+              <div class="review-item" style="border:0;padding:0"><span class="k">${t('Total', 'الإجمالي')}</span><span class="v price">${fmt(order.totals.grand)}${order.totals.due ? ` <span class="muted" style="font-weight:400">· ${t('due on delivery', 'الباقي عند الاستلام')} ${fmt(order.totals.due)}</span>` : ''}</span></div></div></div>
+            <div class="panel"><h2 style="font-size:var(--fs-lg)">${t('Items', 'المنتجات')}</h2><div class="summary-items mt-5">${order.items.map((l) => { const p = RR.byId(l.id); return `<div class="summary-item"><img src="${p.img}" alt="" width="56" height="68" loading="lazy"><div><strong>${esc(nameOf(p))}</strong><div class="q">${esc(RR.lineMeta(l))}</div></div><span>×${l.qty}</span></div>`; }).join('')}</div></div>
+            <a class="btn btn--wa-soft btn--block" href="https://wa.me/${D.settings.whatsapp}?text=${encodeURIComponent(t('Hi, about my order ', 'أهلاً، بخصوص طلبي ') + order.no)}" target="_blank" rel="noopener">${icon('whatsapp')}${t('Questions? Message us', 'عندك سؤال؟ كلمنا')}</a>
+          </section>
+        </div>`;
+    }
+    render(); RR.onChange((w) => { if (w !== 'cart') render(); });
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title data-en-title="Shop Luxury Roses, Bouquets & Flower Boxes | Rolls Rose" data-ar-title="تسوّق بوكيهات وبوكسات الورد الفاخر | رولز روز">Shop Luxury Roses, Bouquets & Flower Boxes | Rolls Rose</title>
+  <meta name="description" content="Browse red rose bouquets, flower boxes and wedding jerbs by occasion, budget and color. Delivery across Cairo & Giza in 2-hour slots.">
+  <link rel="canonical" href="https://rollsroseeg.com/en/shop">
+  <link rel="alternate" hreflang="en" href="https://rollsroseeg.com/en/shop">
+  <link rel="alternate" hreflang="ar" href="https://rollsroseeg.com/ar/shop">
+  <meta property="og:title" content="Shop luxury roses | Rolls Rose">
+  <meta property="og:image" content="https://rollsroseeg.com/storage/images/products/695f05e98a9b7.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/shop-track.css">
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+</head>
+<body data-shell="full">
+  <a class="skip-link" href="#main" data-en="Skip to content" data-ar="تخطي إلى المحتوى">Skip to content</a>
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <nav class="crumbs" aria-label="Breadcrumb" id="crumbs"></nav>
+    <div class="page-title"><h1 id="page-h1"></h1><p class="muted" id="page-intro" style="max-width:70ch"></p></div>
+    <div class="banner banner--strip" style="margin-bottom:var(--s-6)"><div class="strip-row">
+      <div class="flex"><img class="strip-img" src="https://rollsroseeg.com/storage/images/products/6961178d0f6fc.webp" alt="" width="56" height="56"><div><strong data-en="10% off your first order" data-ar="خصم ١٠٪ على أول طلب">10% off your first order</strong><br><span style="color:#D4D4D8;font-size:var(--fs-sm)" data-en="Use the code at checkout. Up to 500 EGP." data-ar="استخدم الكود في صفحة الدفع. لحد ٥٠٠ ج.م.">Use the code at checkout. Up to 500 EGP.</span></div></div>
+      <code>ROSE10</code></div></div>
+
+    <div class="shop-layout">
+      <aside class="filters-panel" aria-label="Filters" id="filters-desktop"></aside>
+      <section aria-live="polite">
+        <div class="shop-toolbar">
+          <div class="flex">
+            <button type="button" class="btn btn--ghost btn--sm filters-open-btn" data-open="filter-sheet"><span id="f-btn-label"></span></button>
+            <span class="muted" id="result-count" style="font-size:var(--fs-sm)"></span>
+          </div>
+          <div class="dd" id="sort-dd">
+            <span class="dd-label" id="sort-label" data-en="Sort by" data-ar="ترتيب حسب">Sort by</span>
+            <button type="button" class="dd-btn" id="sort-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sort-label sort-btn"><span id="sort-current"></span><svg class="i dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <ul class="dd-menu" id="sort-menu" role="listbox" tabindex="-1" aria-labelledby="sort-label"></ul>
+          </div>
+        </div>
+        <div class="active-filters" id="active-filters"></div>
+        <div class="grid-products" id="grid"></div>
+        <div id="pager"></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="drawer sheet" id="filter-sheet" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="drawer-head"><h2 id="sheet-title" data-en="Filters" data-ar="الفلاتر">Filters</h2><button type="button" class="icon-btn" data-close aria-label="Close"></button></div>
+    <div class="drawer-body" id="filters-mobile"></div>
+    <div class="drawer-foot flex"><button type="button" class="btn btn--ghost" id="clear-mobile" data-en="Clear all" data-ar="مسح الكل">Clear all</button><button type="button" class="btn" style="flex:1" data-close id="apply-mobile"></button></div>
+  </aside>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const { D, t, nameOf, fmt, productCard, icon, esc } = RR;
+    document.querySelector('#filter-sheet [data-close]').innerHTML = icon('close');
+    // the sheet sits outside #rr-layer, so it needs the shared scrim: reuse openDrawer and closeDrawers
+
+    const KEYS = ['cat', 'occasion', 'budget', 'color', 'type'];
+    const state = { q: '', sort: 'best' };
+    KEYS.forEach((k) => (state[k] = []));
+    const u = new URLSearchParams(location.search);
+    KEYS.forEach((k) => { if (u.get(k)) state[k] = u.get(k).split(','); });
+    state.q = u.get('q') || ''; state.sort = u.get('sort') || 'best';
+    /* paging: numbered pages on desktop, "Load more" on mobile */
+    const PER = 12;
+    const mq = matchMedia('(max-width: 767px)');
+    state.page = Math.max(1, +u.get('page') || 1);
+
+    const GROUPS = [
+      { key: 'cat', en: 'Collection', ar: 'المجموعة', items: D.categories, match: (p, v) => p.cat === v },
+      { key: 'occasion', en: 'Occasion', ar: 'المناسبة', items: D.occasions, match: (p, v) => p.occasions.includes(v) },
+      { key: 'budget', en: 'Budget (EGP)', ar: 'الميزانية (ج.م)', items: D.budgets, match: (p, v) => { const b = D.budgets.find((x) => x.key === v); return p.price >= b.min && p.price <= b.max; } },
+      { key: 'color', en: 'Color', ar: 'اللون', items: D.colors, match: (p, v) => p.colors.includes(v) },
+      { key: 'type', en: 'Type', ar: 'النوع', items: D.types, match: (p, v) => p.type === v }
+    ];
+
+    const qMatch = (p) => {
+      if (!state.q) return true;
+      const hay = (p.en + ' ' + p.ar + ' ' + p.colors.join(' ') + ' ' + p.cat + ' ' + p.type + ' ' + (p.roses || '')).toLowerCase();
+      return state.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
+    };
+    const filtered = (except) => D.products.filter((p) => qMatch(p) && GROUPS.every((g) => g.key === except || !state[g.key].length || state[g.key].some((v) => g.match(p, v))));
+
+    function sync() {
+      const n = new URLSearchParams();
+      KEYS.forEach((k) => state[k].length && n.set(k, state[k].join(',')));
+      if (state.q) n.set('q', state.q);
+      if (state.sort !== 'best') n.set('sort', state.sort);
+      if (state.page > 1) n.set('page', state.page);
+      history.replaceState(null, '', location.pathname + (n.toString() ? '?' + n : ''));
+    }
+
+    /* filter sidebar: each group gets the control that suits it */
+    const closedGroups = new Set();
+    const CHECK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+    function filtersHTML(prefix) {
+      const activeCount = KEYS.reduce((s, k) => s + state[k].length, 0);
+      const head = prefix === 'd' ? `<div class="fp-head"><h2>${t('Filters', 'الفلاتر')}</h2>${activeCount ? `<button type="button" class="fp-clear" data-clear>${t('Clear all', 'مسح الكل')} <span>${activeCount}</span></button>` : ''}</div>` : '';
+      return head + GROUPS.map((g) => {
+        const sel = state[g.key].length;
+        const opt = (it, inner, cls) => {
+          const id = `${prefix}-${g.key}-${it.key}`;
+          const count = filtered(g.key).filter((p) => g.match(p, it.key)).length;
+          const on = state[g.key].includes(it.key);
+          return `<label class="${cls}" for="${id}" ${count ? '' : 'aria-disabled="true"'}><input class="fx" type="checkbox" id="${id}" data-g="${g.key}" value="${it.key}" ${on ? 'checked' : ''} ${count ? '' : 'disabled'}>${inner(count)}</label>`;
+        };
+        let body = '';
+        if (g.key === 'cat') body = `<div class="fcats">${g.items.map((it) => opt(it, (n) => `<img src="${it.img}" alt="" width="40" height="40" loading="lazy"><span class="fname">${esc(nameOf(it))}</span><span class="fcount">${n}</span><span class="ftick">${CHECK}</span>`, 'fcat')).join('')}</div>`;
+        else if (g.key === 'occasion') body = `<div class="fchips">${g.items.map((it) => opt(it, (n) => `<span>${esc(nameOf(it))}</span><span class="fcount">${n}</span>`, 'fchip')).join('')}</div>`;
+        else if (g.key === 'budget') body = `<div class="fgrid2">${g.items.map((it) => opt(it, (n) => `<span class="fname">${esc(nameOf(it))}</span><span class="fcount">${n} ${t('designs', 'تصميم')}</span>`, 'ftile')).join('')}</div>`;
+        else if (g.key === 'color') body = `<div class="fswatches">${g.items.map((it) => opt(it, () => `<span class="fdot" style="background:${it.hex}"></span><span class="fname">${esc(nameOf(it))}</span>`, 'fswatch')).join('')}</div>`;
+        else body = `<div class="fseg">${g.items.map((it) => opt(it, () => `<span>${esc(nameOf(it))}</span>`, 'fseg-item')).join('')}</div>`;
+        return `<details class="fgroup" data-group="${g.key}" ${closedGroups.has(g.key) ? '' : 'open'}><summary><span>${esc(nameOf(g))}</span>${sel ? `<span class="fsel">${sel}</span>` : ''}<svg class="i fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="fgroup-body">${body}</div></details>`;
+      }).join('');
+    }
+
+    /* custom sort dropdown (listbox pattern) */
+    const SORTS = () => [['best', t('Best selling', 'الأكثر مبيعاً')], ['price-asc', t('Price: low to high', 'السعر: من الأقل')], ['price-desc', t('Price: high to low', 'السعر: من الأعلى')], ['new', t('Newest', 'الأحدث')]];
+    const dd = document.getElementById('sort-dd'), ddBtn = document.getElementById('sort-btn'), ddMenu = document.getElementById('sort-menu');
+    function renderSort() {
+      document.getElementById('sort-current').textContent = SORTS().find(([v]) => v === state.sort)[1];
+      ddMenu.innerHTML = SORTS().map(([v, l]) => `<li role="option" id="sort-${v}" data-sort="${v}" aria-selected="${state.sort === v}" tabindex="-1">${l}${CHECK}</li>`).join('');
+    }
+    function openDD(focusSel = true) {
+      dd.classList.add('is-open'); ddBtn.setAttribute('aria-expanded', 'true');
+      if (focusSel) (ddMenu.querySelector('[aria-selected="true"]') || ddMenu.firstElementChild).focus();
+    }
+    function closeDD(refocus) { dd.classList.remove('is-open'); ddBtn.setAttribute('aria-expanded', 'false'); if (refocus) ddBtn.focus(); }
+    function pickSort(v) { state.sort = v; state.page = 1; closeDD(true); render(); }
+    ddBtn.addEventListener('click', () => (dd.classList.contains('is-open') ? closeDD() : openDD()));
+    ddBtn.addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); openDD(); } });
+    ddMenu.addEventListener('click', (e) => { const li = e.target.closest('[data-sort]'); if (li) pickSort(li.dataset.sort); });
+    ddMenu.addEventListener('keydown', (e) => {
+      const items = [...ddMenu.children]; const i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) pickSort(items[i].dataset.sort); }
+      else if (e.key === 'Escape' || e.key === 'Tab') { closeDD(e.key === 'Escape'); }
+    });
+    document.addEventListener('click', (e) => { if (!dd.contains(e.target)) closeDD(); });
+    document.addEventListener('toggle', (e) => { const g = e.target.dataset?.group; if (g) e.target.open ? closedGroups.delete(g) : closedGroups.add(g); }, true);
+
+    function render() {
+      const list = filtered();
+      const sorters = {
+        best: (a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0) || b.price - a.price,
+        'price-asc': (a, b) => a.price - b.price,
+        'price-desc': (a, b) => b.price - a.price,
+        new: (a, b) => b.id - a.id
+      };
+      list.sort(sorters[state.sort] || sorters.best);
+
+      // title, intro, breadcrumb
+      const cat = state.cat.length === 1 ? D.categories.find((c) => c.key === state.cat[0]) : null;
+      const occ = state.occasion.length === 1 ? D.occasions.find((o) => o.key === state.occasion[0]) : null;
+      const title = state.q ? t(`Results for “${state.q}”`, `نتائج "${state.q}"`) : cat ? nameOf(cat) : occ ? t(`Flowers for ${occ.en}`, `ورد لـ ${occ.ar}`) : t('All flowers', 'كل الورد');
+      document.getElementById('page-h1').textContent = title;
+      document.getElementById('page-intro').textContent = cat || occ ? t('Hand-arranged with premium roses and delivered across Cairo & Giza in the 2-hour slot you choose.', 'متنسّقة بورد فاخر وبتوصل في القاهرة والجيزة في فترة الساعتين اللي تختارها.') : t('Every design is made to order on the day of delivery. Filter by occasion, budget or color.', 'كل تصميم بيتعمل يوم التوصيل. فلتر حسب المناسبة أو الميزانية أو اللون.');
+      document.getElementById('crumbs').innerHTML = `<a href="index.html">${t('Home', 'الرئيسية')}</a><span class="sep">/</span><a href="shop.html">${t('Shop', 'المتجر')}</a>${cat || occ ? `<span class="sep">/</span><span aria-current="page">${esc(title)}</span>` : ''}`;
+
+      renderSort();
+      document.getElementById('filters-desktop').innerHTML = filtersHTML('d');
+      document.getElementById('filters-mobile').innerHTML = filtersHTML('m');
+      const active = KEYS.reduce((s, k) => s + state[k].length, 0) + (state.q ? 1 : 0);
+      document.getElementById('f-btn-label').innerHTML = `${icon('filter')} ${t('Filters', 'الفلاتر')}${active ? ` (${active})` : ''}`;
+      document.getElementById('apply-mobile').textContent = t(`Show ${list.length} results`, `عرض ${list.length} نتيجة`);
+      document.getElementById('result-count').textContent = t(`${list.length} designs`, `${list.length} تصميم`);
+
+      const chips = [];
+      if (state.q) chips.push(`<button type="button" class="chip" data-rmq>“${esc(state.q)}” ${icon('close')}</button>`);
+      GROUPS.forEach((g) => state[g.key].forEach((v) => { const it = g.items.find((x) => x.key === v); if (it) chips.push(`<button type="button" class="chip" data-rmf="${g.key}:${v}" aria-label="${t('Remove filter', 'إزالة الفلتر')} ${esc(nameOf(it))}">${esc(nameOf(it))} ${icon('close')}</button>`); }));
+      document.getElementById('active-filters').innerHTML = chips.join('');
+
+      const pages = Math.max(1, Math.ceil(list.length / PER));
+      if (state.page > pages) state.page = pages;
+      const shown = mq.matches ? list.slice(0, state.page * PER) : list.slice((state.page - 1) * PER, state.page * PER);
+      renderPager(list.length, pages, shown.length);
+      document.getElementById('grid').innerHTML = list.length ? shown.map((p) => productCard(p)).join('')
+        : `<div class="empty-state empty-state--big" style="grid-column:1/-1">${RR.emptyArt('search')}<h2>${state.q ? t(`No results for “${esc(state.q)}”`, `مفيش نتائج لـ "${esc(state.q)}"`) : t('No designs match these filters', 'مفيش تصميمات مطابقة')}</h2><p>${t('Check the spelling, try a simpler word, or remove a filter. We can also make it for you.', 'اتأكد من الكتابة، أو جرّب كلمة أبسط، أو شيل فلتر. وممكن كمان نعملهولك مخصوص.')}</p><div class="empty-try"><span class="muted">${t('Try:', 'جرّب:')}</span>${[['red', t('Red roses', 'ورد أحمر')], ['box', t('Boxes', 'بوكسات')], ['wedding', t('Wedding', 'فرح')], ['white', t('White', 'أبيض')]].map(([q, l]) => `<a class="chip" href="shop.html?q=${q}">${l}</a>`).join('')}</div><div class="flex wrap" style="justify-content:center"><button type="button" class="btn btn--ghost" data-clear>${t('Clear search & filters', 'مسح البحث والفلاتر')}</button><a class="btn btn--wa-soft" href="https://wa.me/${D.settings.whatsapp}" target="_blank" rel="noopener">${icon('whatsapp')}${t('Ask us on WhatsApp', 'اسألنا على واتساب')}</a></div></div><div style="grid-column:1/-1" class="section-head mt-6"><h2 style="font-size:var(--fs-xl)">${t('You might like', 'ممكن يعجبك')}</h2></div>${D.products.filter((p) => p.best).slice(0, 4).map((p) => productCard(p)).join('')}`;
+      sync();
+    }
+
+    function renderPager(total, pages, shownCount) {
+      const el = document.getElementById('pager');
+      if (!total) { el.innerHTML = ''; return; }
+      if (mq.matches) {
+        const done = shownCount >= total;
+        el.innerHTML = `<div class="load-more"><p class="muted">${t(`Showing ${shownCount} of ${total} designs`, `عرض ${shownCount} من ${total} تصميم`)}</p>
+          <div class="load-bar"><span style="width:${(shownCount / total) * 100}%"></span></div>
+          ${done ? '' : `<button type="button" class="btn btn--ghost" data-more>${t('Load more', 'عرض المزيد')}</button>`}</div>`;
+        return;
+      }
+      if (pages < 2) { el.innerHTML = ''; return; }
+      const nums = [];
+      for (let i = 1; i <= pages; i++) {
+        if (i === 1 || i === pages || Math.abs(i - state.page) <= 1) nums.push(i);
+        else if (nums[nums.length - 1] !== '…') nums.push('…');
+      }
+      const arrow = (dir) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="${(dir < 0) !== (document.documentElement.dir === 'rtl') ? 'transform:scaleX(-1)' : ''}"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+      el.innerHTML = `<nav class="pagination" aria-label="${t('Pages', 'الصفحات')}">
+        <button type="button" class="page-btn" data-page="${state.page - 1}" ${state.page === 1 ? 'disabled' : ''} aria-label="${t('Previous page', 'الصفحة السابقة')}">${arrow(-1)}</button>
+        ${nums.map((n) => n === '…' ? '<span class="page-gap">…</span>' : `<button type="button" class="page-btn" data-page="${n}" ${n === state.page ? 'aria-current="page"' : ''}>${n}</button>`).join('')}
+        <button type="button" class="page-btn" data-page="${state.page + 1}" ${state.page === pages ? 'disabled' : ''} aria-label="${t('Next page', 'الصفحة التالية')}">${arrow(1)}</button>
+      </nav><p class="muted center" style="font-size:var(--fs-sm);margin-top:12px">${t(`Showing ${(state.page - 1) * PER + 1}–${Math.min(state.page * PER, total)} of ${total}`, `عرض ${(state.page - 1) * PER + 1}–${Math.min(state.page * PER, total)} من ${total}`)}</p>`;
+    }
+
+    document.addEventListener('click', (e) => {
+      const pb = e.target.closest('[data-page]');
+      if (pb && !pb.disabled) { state.page = +pb.dataset.page; render(); document.getElementById('page-h1').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (e.target.closest('[data-more]')) {
+        const before = document.querySelectorAll('#grid .card').length;
+        state.page++; render();
+        document.querySelectorAll('#grid .card')[before]?.querySelector('a')?.focus({ preventScroll: true });
+      }
+    });
+    mq.addEventListener('change', () => render());
+
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('input[data-g]')) {
+        const g = e.target.dataset.g, v = e.target.value;
+        state[g] = e.target.checked ? [...new Set([...state[g], v])] : state[g].filter((x) => x !== v);
+        state.page = 1; render();
+      } else if (e.target.id === 'sort') { state.sort = e.target.value; state.page = 1; render(); }
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-clear]') || e.target.closest('#clear-mobile')) { KEYS.forEach((k) => (state[k] = [])); state.q = ''; state.page = 1; render(); }
+      const rm = e.target.closest('[data-rmf]');
+      if (rm) { const [g, v] = rm.dataset.rmf.split(':'); state[g] = state[g].filter((x) => x !== v); state.page = 1; render(); }
+      if (e.target.closest('[data-rmq]')) { state.q = ''; state.page = 1; render(); }
+    });
+    render(); RR.onChange((w) => { if (w !== 'cart') render(); });
+  });
+  </script>
+</body>
+</html>

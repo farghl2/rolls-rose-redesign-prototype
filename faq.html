@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title data-en-title="FAQ: Delivery, Payment & Roses | Rolls Rose Cairo" data-ar-title="الأسئلة الشائعة: التوصيل والدفع والورد | رولز روز">FAQ: Delivery, Payment & Roses | Rolls Rose Cairo</title>
+  <meta name="description" content="Delivery areas and fees in Cairo & Giza, same-day cut-off, payment and deposit, cancellation within 1 hour, rose care and custom wedding orders.">
+  <link rel="canonical" href="https://rollsroseeg.com/en/faq">
+  <link rel="alternate" hreflang="en" href="https://rollsroseeg.com/en/faq">
+  <link rel="alternate" hreflang="ar" href="https://rollsroseeg.com/ar/faq">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/shop-track.css">
+  <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+</head>
+<body data-shell="full">
+  <a class="skip-link" href="#main" data-en="Skip to content" data-ar="تخطي إلى المحتوى">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main" class="container">
+    <nav class="crumbs"><a href="index.html" data-en="Home" data-ar="الرئيسية">Home</a><span class="sep">/</span><span data-en="FAQ" data-ar="الأسئلة الشائعة">FAQ</span></nav>
+    <div class="page-title"><h1 data-en="How can we help?" data-ar="نقدر نساعدك إزاي؟">How can we help?</h1><p class="muted" data-en="Quick answers about delivery, payment, our roses and custom orders. Still stuck? We reply on WhatsApp in minutes." data-ar="إجابات سريعة عن التوصيل والدفع والورد والطلبات الخاصة. لسه محتاج مساعدة؟ بنرد على واتساب في دقايق.">Quick answers about delivery, payment, our roses and custom orders. Still stuck? We reply on WhatsApp in minutes.</p></div>
+    <div class="faq-layout" style="padding-bottom:var(--s-7)">
+      <nav class="faq-nav" id="faq-nav" aria-label="FAQ topics"></nav>
+      <div id="faq-body"></div>
+    </div>
+
+    <section class="panel center" style="margin-bottom:var(--s-7)">
+      <h2 style="font-size:var(--fs-xl)" data-en="Delivery fees by zone" data-ar="أسعار التوصيل حسب المنطقة">Delivery fees by zone</h2>
+      <div class="flex wrap mt-5" style="justify-content:center" id="zones"></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+    /* FAQPage schema from the same data as the page (AEO, US-66/67) */
+    (function () {
+      var s = document.createElement('script'); s.type = 'application/ld+json';
+      s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: RR_DATA.faqs.map(function (f) { return { '@type': 'Question', name: f.qEn, acceptedAnswer: { '@type': 'Answer', text: f.aEn } }; }) });
+      document.head.appendChild(s);
+    })();
+  </script>
+  <script src="assets/js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const { D, t, nameOf, fmt, icon, esc } = RR;
+    function render() {
+      const C = [['delivery', t('Delivery', 'التوصيل'), 'truck'], ['flowers', t('Our flowers', 'الورد بتاعنا'), 'flower'], ['payment', t('Payment & cancellation', 'الدفع والإلغاء'), 'card'], ['custom', t('Weddings & custom', 'الأفراح والطلبات الخاصة'), 'veil']];
+      document.getElementById('faq-nav').innerHTML = C.map(([k, n, ic]) => `<a class="chip" href="#${k}">${icon(ic)}${n}</a>`).join('');
+      document.getElementById('faq-body').innerHTML = C.map(([k, n]) => `<section class="faq-group" id="${k}" aria-labelledby="h-${k}"><h2 id="h-${k}">${n}</h2>
+        ${D.faqs.filter((f) => f.cat === k).map((f, i) => `<details class="acc" ${i === 0 ? 'open' : ''}><summary>${esc(t(f.qEn, f.qAr))}${icon('plus')}</summary><div class="acc-body">${esc(t(f.aEn, f.aAr))}</div></details>`).join('')}</section>`).join('')
+        + `<div class="panel mt-6 flex wrap between"><div><strong>${t('Didn’t find your answer?', 'ملقتش إجابتك؟')}</strong><br><span class="muted">${t(D.settings.hoursEn, D.settings.hoursAr)}</span></div><a class="btn btn--wa" href="https://wa.me/${D.settings.whatsapp}">${icon('whatsapp')}${t('Chat on WhatsApp', 'كلمنا واتساب')}</a></div>`;
+      document.getElementById('zones').innerHTML = D.zones.map((z) => `<span class="chip">${esc(nameOf(z))} · <strong class="price">${fmt(z.fee)}</strong></span>`).join('');
+    }
+    render(); RR.onChange((w) => { if (w !== 'cart') render(); });
+  });
+  </script>
+</body>
+</html>
