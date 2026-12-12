@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/shop-track.css">
+  <link rel="stylesheet" href="assets/css/new-year.css">
+  <link rel="stylesheet" href="assets/celebrations/new-year/decorations.css">
   <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
 <body data-shell="full">
@@ -19,7 +21,7 @@
   <main id="main" class="container">
     <section class="nf" aria-labelledby="nf-title">
       <div id="nf-art"></div>
-      <h1 id="nf-title" data-en="This bouquet wandered off" data-ar="البوكيه ده تاه مننا">This bouquet wandered off</h1>
+      <h1 id="nf-title" data-en="This bouquet wandered off" data-ar="البوكيه ده تاه مننا" data-ny-en="This bouquet left early for the New Year party" data-ny-ar="البوكيه ده سبقنا على حفلة رأس السنة">This bouquet wandered off</h1>
       <p data-en="The page you're looking for doesn't exist or has moved. Try a search, or start from our bestsellers." data-ar="الصفحة اللي بتدور عليها مش موجودة أو اتنقلت. جرّب تبحث، أو ابدأ من الأكثر مبيعاً.">The page you're looking for doesn't exist or has moved. Try a search, or start from our bestsellers.</p>
       <form class="nf-search" role="search" action="shop.html">
         <label class="sr-only" for="nf-q" data-en="Search flowers" data-ar="ابحث عن ورد">Search flowers</label>
@@ -28,7 +30,7 @@
       </form>
       <div class="flex wrap" style="justify-content:center">
         <a class="btn" href="index.html"><span data-en="Back to home" data-ar="الرجوع للرئيسية">Back to home</span></a>
-        <a class="btn btn--ghost" href="shop.html"><span data-en="Shop all flowers" data-ar="كل الورد">Shop all flowers</span></a>
+        <a class="btn btn--ghost" href="shop.html" data-ny-href="new-year.html"><span data-en="Shop all flowers" data-ar="كل الورد" data-ny-en="Shop New Year" data-ny-ar="تسوّق رأس السنة">Shop all flowers</span></a>
       </div>
     </section>
 
@@ -41,6 +43,9 @@
   <div id="site-footer"></div>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/new-year.js"></script>
+  <script src="assets/celebrations/new-year/art.js"></script>
+  <script src="assets/celebrations/new-year/decorations.js"></script>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
     const render = () => {

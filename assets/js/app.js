@@ -5,10 +5,23 @@
    - cart state in localStorage, search suggestions, same-day countdown */
 (function () {
   const D = window.RR_DATA;
+  /* seasonal theme: settings.season makes the campaign available (null = never);
+     visitors can switch it off and on with the New Year toggle (saved as rr_season_on) */
+  const SEASON_KEY = D.settings.season || null;
+  const ALL_OCCASIONS = D.occasions.slice(), ALL_FAQS = D.faqs.slice();
+  let SEASON = null;
+  function applySeasonState(on) {
+    SEASON = SEASON_KEY && on ? SEASON_KEY : null;
+    if (SEASON) document.documentElement.dataset.season = SEASON; else delete document.documentElement.dataset.season;
+    /* mutate in place: pages keep references to these arrays */
+    D.occasions.splice(0, D.occasions.length, ...ALL_OCCASIONS.filter((o) => SEASON || !o.season));
+    D.faqs.splice(0, D.faqs.length, ...ALL_FAQS.filter((f) => SEASON || !f.season));
+  }
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: keep working in memory */ } }
   };
+  applySeasonState(LS.get('rr_season_on', true));
 
   /* ---------- state ---------- */
   const params = new URLSearchParams(location.search);
@@ -350,7 +363,7 @@
     return `<article class="card">
       <div class="card-media">
         <img src="${p.img}" alt="${esc(nameOf(p))}: ${esc(sub)}" width="400" height="500" loading="lazy" decoding="async">
-        ${off ? `<div class="card-badges"><span class="pill pill--sale" dir="ltr">-${off}%</span></div>` : ''}
+        ${off || (SEASON === 'newyear' && p.occasions.includes('newyear')) ? `<div class="card-badges">${SEASON === 'newyear' && p.occasions.includes('newyear') ? `<span class="pill pill--ny">✦ ${t('New Year pick', 'اختيار رأس السنة')}</span>` : ''}${off ? `<span class="pill pill--sale" dir="ltr">-${off}%</span>` : ''}</div>` : ''}
         <button type="button" class="icon-btn card-fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${t('Save to wishlist', 'أضف للمفضلة')}">${icon('heart')}</button>
         ${opts.quick === false ? '' : `<div class="card-quick"><button type="button" class="btn btn--block btn--sm" data-add="${p.id}">${icon('bag')}${t('Add to cart', 'أضف للسلة')}</button></div>`}
       </div>
@@ -410,6 +423,7 @@
   const NAV = [
     { href: 'index.html', en: 'Home', ar: 'الرئيسية' },
     { href: 'shop.html', en: 'Shop all', ar: 'كل المنتجات' },
+    { href: 'new-year.html', en: 'New Year', ar: 'رأس السنة', cls: 'nav-ny', season: 'newyear' },
     { href: 'shop.html?occasion=love', en: 'Love', ar: 'حب' },
     { href: 'shop.html?cat=boxes', en: 'Boxes', ar: 'بوكسات' },
     { href: 'shop.html?cat=wedding', en: 'Weddings', ar: 'أفراح' },
@@ -423,19 +437,35 @@
     return location.search.includes(q);
   }
 
+  /* New Year line in the announcement bar: links to the campaign, counts down in days and hours */
+  function announceNY() {
+    const i = RR.ny.info(); const n = RR.ny.num;
+    const left = i.celebrating ? '' : t(` · <b class="ny-left">${i.d}d ${i.h}h</b> to go`, ` · فاضل <b class="ny-left">${n(i.d)} يوم ${n(i.h)} ساعة</b>`);
+    return `<a class="announce-ny" href="new-year.html"><span class="star" aria-hidden="true">✦</span><span>${i.celebrating
+      ? t(`Happy New Year ${i.year}! Same-day delivery is open from 10 AM`, `سنة سعيدة ${n(i.year)}! التوصيل في نفس اليوم متاح من ١٠ الصبح`)
+      : t(`Happy New Year! Hold your Dec 31 delivery slot`, `سنة سعيدة! احجز ميعاد توصيل ٣١ ديسمبر`)}${left}</span></a><span class="announce-sep hide-sm" aria-hidden="true"></span>`;
+  }
+  function footerNY() {
+    if (SEASON !== 'newyear' || !window.RR?.ny) return '';
+    const i = RR.ny.info();
+    return `<div class="footer-ny"><div><span class="k">✦ ${t('From all of us at Rolls Rose', 'من كل فريق رولز روز')}</span>
+      <strong>${t(`Happy New Year. Here’s to a ${i.year} full of roses.`, `كل سنة وانتم طيبين. وعقبال ${RR.ny.num(i.year)} مليانة ورد.`)}</strong></div>
+      <a class="btn btn--gold btn--sm" href="new-year.html">${t('Shop New Year', 'تسوّق رأس السنة')} ${icon('arrow', 'flip-rtl')}</a></div>`;
+  }
+
   function renderShell() {
     const mode = document.body.dataset.shell || 'full';
     const head = document.getElementById('site-header');
     const c = cutoffInfo();
     if (head && mode === 'full') {
       head.innerHTML = `
-      <div class="announce"><div class="container">${icon('truck')}<span>${c.sameDay
+      <div class="announce"><div class="container">${SEASON === 'newyear' && window.RR?.ny ? announceNY() : ''}<span class="announce-day ${SEASON === 'newyear' ? 'hide-sm' : ''}">${icon('truck')}<span>${c.sameDay
         ? t(`Same-day delivery in Cairo & Giza. Order within <strong>${c.text}</strong>`, `توصيل في نفس اليوم في القاهرة والجيزة. اطلب خلال <strong>${c.text}</strong>`)
-        : t('Order now for delivery tomorrow from 10 AM. Cairo & Giza', 'اطلب دلوقتي والتوصيل بكرة من ١٠ الصبح. القاهرة والجيزة')}</span></div></div>
+        : t('Order now for delivery tomorrow from 10 AM. Cairo & Giza', 'اطلب دلوقتي والتوصيل بكرة من ١٠ الصبح. القاهرة والجيزة')}</span></span></div></div>
       <header class="site-header"><div class="header-shell"><div class="header-row">
         <button type="button" class="icon-btn menu-btn" data-open="menu-drawer" aria-label="${t('Open menu', 'فتح القائمة')}">${icon('menu')}</button>
         <a class="brand" href="index.html" aria-label="Rolls Rose ${t('home', 'الرئيسية')}">${ROSE_LOGO}<span class="brand-name">Rolls <span>Rose</span></span></a>
-        <nav class="main-nav" aria-label="${t('Main', 'الرئيسية')}">${NAV.slice(1).map((n) => `<a href="${n.href}" ${currentNav(n.href) ? 'aria-current="page"' : ''}>${nameOf(n)}</a>`).join('')}</nav>
+        <nav class="main-nav" aria-label="${t('Main', 'الرئيسية')}">${NAV.slice(1).filter((n) => !n.season || n.season === SEASON).map((n) => `<a href="${n.href}" ${n.cls ? `class="${n.cls}"` : ''} ${currentNav(n.href) ? 'aria-current="page"' : ''}>${nameOf(n)}</a>`).join('')}</nav>
         <div class="header-search" role="search">${icon('search')}<input type="search" id="hs-input" autocomplete="off" aria-label="${t('Search flowers', 'ابحث عن ورد')}" placeholder="${t('Search “red 50”, “box”, “wedding”…', 'ابحث "أحمر ٥٠"، "بوكس"، "فرح"…')}"><div class="suggest" id="hs-suggest" role="listbox"></div></div>
         <div class="header-actions">
           <button type="button" class="icon-btn search-btn" data-open="menu-drawer" aria-label="${t('Search', 'بحث')}">${icon('search')}</button>
@@ -459,12 +489,14 @@
     const foot = document.getElementById('site-footer');
     if (foot) {
       foot.innerHTML = `<footer class="site-footer"><div class="container">
+        ${footerNY()}
         <div class="footer-grid">
           <div class="footer-brand"><a class="brand" href="index.html">${ROSE_LOGO}<span class="brand-name">Rolls <span>Rose</span></span></a>
             <p class="mt-5">${t('Luxury roses, arranged by hand in Cairo and delivered to your door, at the time you choose.', 'ورد فاخر بيتنسّق بإيدينا في القاهرة ويوصل لحد الباب في الميعاد اللي تختاره.')}</p>
             <div class="socials"><a href="${D.settings.instagram}" aria-label="Instagram" rel="noopener">${icon('instagram')}</a><a href="${D.settings.facebook}" aria-label="Facebook" rel="noopener">${icon('facebook')}</a><a href="https://wa.me/${D.settings.whatsapp}" aria-label="WhatsApp" rel="noopener">${icon('whatsapp')}</a></div></div>
           <div><h3>${t('Shop', 'تسوّق')}</h3><ul>
             ${D.categories.map((c) => `<li><a href="shop.html?cat=${c.key}">${nameOf(c)}</a></li>`).join('')}
+            ${SEASON === 'newyear' ? `<li><a href="new-year.html">${t("New Year's Eve", 'ليلة رأس السنة')}</a></li>` : ''}
             <li><a href="shop.html?occasion=mothers">${t("Mother's Day", 'عيد الأم')}</a></li></ul></div>
           <div><h3>${t('Help', 'مساعدة')}</h3><ul>
             <li><a href="faq.html">${t('FAQ', 'الأسئلة الشائعة')}</a></li>
@@ -499,7 +531,7 @@
       <aside class="drawer drawer--start" id="menu-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="${t('Menu', 'القائمة')}">
         <div class="drawer-head">${ROSE_LOGO.replace('brand-mark', 'brand-mark')}<button type="button" class="icon-btn" data-close aria-label="${t('Close', 'إغلاق')}">${icon('close')}</button></div>
         <div class="drawer-body"><div class="mobile-search">${icon('search')}<input type="search" id="ms-input" data-autofocus autocomplete="off" aria-label="${t('Search flowers', 'ابحث عن ورد')}" placeholder="${t('Search flowers…', 'ابحث عن ورد…')}"><div class="suggest" id="ms-suggest" role="listbox"></div></div>
-          <nav class="mobile-nav">${NAV.map((n) => `<a href="${n.href}">${nameOf(n)} ${icon('chevron', 'flip-rtl')}</a>`).join('')}<a href="track.html">${t('Track order', 'تتبع الطلب')} ${icon('chevron', 'flip-rtl')}</a></nav>
+          <nav class="mobile-nav">${NAV.filter((n) => !n.season || n.season === SEASON).map((n) => `<a href="${n.href}" ${n.cls ? `class="${n.cls}"` : ''}>${nameOf(n)} ${icon('chevron', 'flip-rtl')}</a>`).join('')}<a href="track.html">${t('Track order', 'تتبع الطلب')} ${icon('chevron', 'flip-rtl')}</a></nav>
           <div class="flex mt-6"><button type="button" class="btn btn--ghost btn--sm" data-theme-toggle>${icon(isDark() ? 'sun' : 'moon')}${isDark() ? t('Light mode', 'الوضع الفاتح') : t('Dark mode', 'الوضع الداكن')}</button><button type="button" class="btn btn--ghost btn--sm" data-lang>${icon('globe')}${t('العربية', 'English')}</button></div>
           <p class="label mt-6">${t('Shop by occasion', 'تسوّق حسب المناسبة')}</p>
           <div class="flex wrap">${D.occasions.slice(0, 6).map((o) => `<a class="chip" href="shop.html?occasion=${o.key}">${nameOf(o)}</a>`).join('')}</div></div></aside>
@@ -539,13 +571,23 @@
   window.RR = {
     D, t, nameOf, fmt, byId, esc, icon, ROSE_LOGO, productCard, addToCart, openDrawer, closeDrawers, toast,
     cutoffInfo, cairoNow, lineUnitPrice, lineMeta, stars, petals, payLogos, emptyArt,
-    get lang() { return lang; }, get cart() { return cart; }, clearCart() { cart = []; saveCart(); },
+    get season() { return SEASON; }, seasonKey: SEASON_KEY, setSeason, get lang() { return lang; }, get cart() { return cart; }, clearCart() { cart = []; saveCart(); },
     cartSubtotal, onChange(fn) { listeners.push(fn); }, applyLang, LS
   };
+
+  /* switch the season live: copy swaps (rr:season listeners) run first, then the shell and pages re-render */
+  function setSeason(on) {
+    LS.set('rr_season_on', !!on); applySeasonState(!!on);
+    document.dispatchEvent(new CustomEvent('rr:season', { detail: { season: SEASON } }));
+    applyLang(); renderShell(); listeners.forEach((fn) => fn('season')); splitWords();
+  }
 
   /* boot */
   document.addEventListener('DOMContentLoaded', () => {
     applyLang(); renderShell(); setupReveal(); splitWords(); heroDepth();
-    setInterval(() => { const a = document.querySelector('.announce strong'); const c = cutoffInfo(); if (a && c.sameDay) a.textContent = c.text; }, 30000);
+    setInterval(() => {
+      const a = document.querySelector('.announce strong'); const c = cutoffInfo(); if (a && c.sameDay) a.textContent = c.text;
+      const ny = document.querySelector('.announce .ny-left'); if (ny && RR.ny) { const i = RR.ny.info(); ny.textContent = lang === 'ar' ? `${RR.ny.num(i.d)} يوم ${RR.ny.num(i.h)} ساعة` : `${i.d}d ${i.h}h`; }
+    }, 30000);
   });
 })();

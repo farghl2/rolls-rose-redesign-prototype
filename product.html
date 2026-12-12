@@ -11,6 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/shop-track.css">
+  <link rel="stylesheet" href="assets/css/new-year.css">
+  <link rel="stylesheet" href="assets/celebrations/new-year/decorations.css">
   <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
 <body data-shell="full">
@@ -49,6 +51,9 @@
     })();
   </script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/new-year.js"></script>
+  <script src="assets/celebrations/new-year/art.js"></script>
+  <script src="assets/celebrations/new-year/decorations.js"></script>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
     const { D, t, nameOf, fmt, productCard, icon, esc, stars } = RR;
@@ -107,6 +112,9 @@
             ? t('Made to order. <strong>Book 48 hours ahead.</strong>', 'بيتعمل حسب الطلب. <strong>احجز قبلها بـ ٤٨ ساعة.</strong>')
             : c.sameDay ? t(`<strong>Today</strong> if you order within <span class="countdown">${c.text}</span>`, `<strong>يوصل النهارده</strong> لو طلبت خلال <span class="countdown">${c.text}</span>`)
             : t('<strong>Tomorrow</strong> from 10 AM', '<strong>يوصل بكرة</strong> من ١٠ الصبح')}</span></div>
+          ${RR.season === 'newyear' && p.cat !== 'wedding' && !RR.ny.info().celebrating ? `<a class="pdp2-row ny-pdp" href="new-year.html#slots"><span aria-hidden="true">✦</span><span>${RR.ny.held()
+            ? t(`Your <strong>Dec 31 · ${RR.ny.slotLabel(D.slots[RR.ny.held().slot])}</strong> slot is held`, `ميعادك <strong>٣١ ديسمبر · ${RR.ny.slotLabel(D.slots[RR.ny.held().slot])}</strong> محجوز`)
+            : t('For New Year’s Eve? <strong>Hold a Dec 31 slot</strong>', 'لليلة رأس السنة؟ <strong>احجز ميعاد ٣١ ديسمبر</strong>')}</span></a>` : ''}
         </div>
 
         <div class="pdp2-block"><span class="pdp2-label">${t('Add to the gift', 'زوّد على الهدية')} <span class="muted">${t('(optional)', '(اختياري)')}</span></span>

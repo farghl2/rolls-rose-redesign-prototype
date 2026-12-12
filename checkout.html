@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/shop-track.css">
+  <link rel="stylesheet" href="assets/css/new-year.css">
+  <link rel="stylesheet" href="assets/celebrations/new-year/decorations.css">
   <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
 <body data-shell="checkout">
@@ -18,6 +20,9 @@
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/new-year.js"></script>
+  <script src="assets/celebrations/new-year/art.js"></script>
+  <script src="assets/celebrations/new-year/decorations.js"></script>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
     const { D, t, nameOf, fmt, icon, esc } = RR;
@@ -27,12 +32,13 @@
     let seeded = false;
     if (!RR.cart.length) { RR.addToCart(66, 0, 1, ['choc'], { silent: true }); RR.addToCart(45, 1, 1, [], { silent: true }); seeded = true; }
 
-    const f = RR.LS.get('rr_checkout', {
+    /* saved values sit on top of the defaults, so a partial save (e.g. a held New Year slot) still works */
+    const f = Object.assign({
       selfRecipient: false, rName: '', rPhone: '', zone: RR.LS.get('rr_zone', 'cairo'), area: '', street: '', building: '', floor: '', apt: '', landmark: '',
       date: null, slot: null, exact: false, exactTime: '19:00', call: 'surprise', instructions: '',
       message: '', signature: '', anonymous: false,
       sName: '', sPhone: '', sEmail: '', pay: 'card', promo: '', agree: false
-    });
+    }, RR.LS.get('rr_checkout', {}));
     f.agree = false;
     let step = 1, promoState = null;
     const EXACT_FEE = 150;
@@ -44,6 +50,9 @@
     const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const loc = () => (RR.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB');
     const todayOpen = RR.cutoffInfo().sameDay;
+    /* a New Year's Eve slot held on new-year.html can sit beyond the 7-day window: show that day too */
+    const nyHold = RR.LS.get('rr_ny_hold', null);
+    if (nyHold && nyHold.date > iso(days[days.length - 1])) days.push(new Date(nyHold.date + 'T00:00:00'));
     if (!f.date || f.date < iso(days[0]) || (f.date === iso(days[0]) && !todayOpen)) f.date = iso(days[todayOpen ? 0 : 1]);
     const slotState = (s) => {
       if (f.date !== iso(days[0])) return (f.date === iso(days[1]) && s.start === 18) ? 'full' : 'ok'; // demo: one full slot tomorrow
@@ -131,7 +140,8 @@
           </div></fieldset>
         <fieldset class="fieldset"><legend>${t('Delivery date', 'يوم التوصيل')}</legend>
           <div class="tiles date-tiles">${days.map((d, i) => { const v = iso(d); const dis = i === 0 && !todayOpen;
-            const top = i === 0 ? t('Today', 'النهارده') : i === 1 ? t('Tomorrow', 'بكرة') : d.toLocaleDateString(loc(), { weekday: 'short' });
+            const nye = d.getMonth() === 11 && d.getDate() === 31;
+            const top = i === 0 ? t('Today', 'النهارده') : i === 1 ? t('Tomorrow', 'بكرة') : nye ? t('NYE ✦', 'رأس السنة ✦') : d.toLocaleDateString(loc(), { weekday: 'short' });
             return `<label class="tile"><input type="radio" name="date" value="${v}" ${f.date === v ? 'checked' : ''} ${dis ? 'disabled' : ''}><span class="t-main">${top}</span><span class="t-sub">${d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' })}</span></label>`; }).join('')}</div>
           ${!todayOpen ? `<p class="hint mt-5" style="font-size:var(--fs-xs);color:var(--ink-3)">${t('Same-day orders close at 6 PM.', 'طلبات نفس اليوم بتقفل الساعة ٦ مساءً.')}</p>` : ''}
         </fieldset>
@@ -154,7 +164,8 @@
     }
 
     function pane2() {
-      const sugg = RR.lang === 'ar' ? ['كل سنة وانتي طيبة ❤️', 'بحبك أكتر من أي وقت', 'مبروك! تستاهل كل خير', 'آسف… سامحيني', 'رمضان كريم'] : ['Happy anniversary, my love ❤️', 'Happy birthday! You deserve the world', 'Congratulations, so proud of you', 'I’m sorry. Forgive me?', 'Thinking of you today'];
+      const nySugg = RR.season === 'newyear' ? (RR.lang === 'ar' ? ['كل سنة وانت طيب ✦ وعقبال سنين كتير سوا', 'سنة سعيدة! أحلى سنة لسه جاية'] : ['Happy New Year ✦ Here’s to many more together', 'Cheers to a beautiful year ahead!']) : [];
+      const sugg = nySugg.concat(RR.lang === 'ar' ? ['كل سنة وانتي طيبة ❤️', 'بحبك أكتر من أي وقت', 'مبروك! تستاهل كل خير', 'آسف… سامحيني', 'رمضان كريم'] : ['Happy anniversary, my love ❤️', 'Happy birthday! You deserve the world', 'Congratulations, so proud of you', 'I’m sorry. Forgive me?', 'Thinking of you today']);
       return `<section class="panel step-pane ${step === 2 ? 'is-current' : ''}" aria-labelledby="h2s">
         <h2 id="h2s"><span class="num">2</span>${t('Write your card', 'اكتب الكارت')}</h2>
         <p class="panel-sub">${t('Printed on a gold-edged card and tucked into the arrangement. Free.', 'بيتطبع على كارت بإطار ذهبي وبيتحط مع الورد. مجاناً.')}</p>
@@ -236,7 +247,7 @@
         <h2 id="sum-h" style="font-size:var(--fs-lg)">${t('Order summary', 'ملخص الطلب')}</h2>
         ${seeded ? `<div class="note note--warn" style="margin-bottom:var(--s-4)">${icon('info')}<span>${t('Demo items were added so you can try the flow.', 'اتضافت منتجات للتجربة عشان تشوف خطوات الطلب.')}</span></div>` : ''}
         <div class="summary-items">${RR.cart.map((l) => { const p = RR.byId(l.id); return `<div class="summary-item"><img src="${p.img}" alt="" width="56" height="68" loading="lazy"><div><strong>${esc(nameOf(p))}</strong><div class="q">${esc(RR.lineMeta(l))}${RR.lineMeta(l) ? ' · ' : ''}${t('Qty', 'الكمية')} ${l.qty}</div></div><span class="price">${fmt(RR.lineUnitPrice(l) * l.qty)}</span></div>`; }).join('')}</div>
-        <div class="promo"><label class="sr-only" for="promo">${t('Promo code', 'كود الخصم')}</label><input class="input" id="promo" placeholder="${t('Promo code (try ROSE10)', 'كود خصم (جرّب ROSE10)')}" value="${esc(f.promo)}" dir="ltr"><button type="button" class="btn btn--ghost btn--sm" id="apply-promo" style="min-height:44px">${t('Apply', 'تطبيق')}</button></div>
+        <div class="promo"><label class="sr-only" for="promo">${t('Promo code', 'كود الخصم')}</label><input class="input" id="promo" placeholder="${RR.season === 'newyear' ? t('Promo code (try NEWYEAR27)', 'كود خصم (جرّب NEWYEAR27)') : t('Promo code (try ROSE10)', 'كود خصم (جرّب ROSE10)')}" value="${esc(f.promo)}" dir="ltr"><button type="button" class="btn btn--ghost btn--sm" id="apply-promo" style="min-height:44px">${t('Apply', 'تطبيق')}</button></div>
         ${promoState ? `<p class="promo-msg ${promoState.ok ? 'ok' : 'err'}" role="status">${promoState.msg}</p>` : ''}
         <div class="totals">
           <div><span>${t('Subtotal', 'المجموع الفرعي')}</span><span>${fmt(T.sub)}</span></div>
@@ -317,6 +328,7 @@
         f.promo = document.getElementById('promo').value.trim(); save();
         const c = f.promo.toUpperCase();
         promoState = c === 'ROSE10' ? { ok: true, type: 'percent', msg: t('ROSE10 applied: 10% off (up to 500 EGP)', 'تم تطبيق ROSE10: خصم ١٠٪ (لحد ٥٠٠ ج.م)') }
+          : c === 'NEWYEAR27' && RR.season === 'newyear' ? { ok: true, type: 'free', msg: t('NEWYEAR27 applied: free New Year delivery', 'تم تطبيق NEWYEAR27: توصيل مجاني لرأس السنة') }
           : c === 'FREEDEL' ? { ok: true, type: 'free', msg: t('FREEDEL applied: free delivery', 'تم تطبيق FREEDEL: توصيل مجاني') }
           : !c ? null : { ok: false, msg: t('This code isn’t valid or has expired. Check the spelling or try another code.', 'الكود ده مش صحيح أو انتهى. اتأكد من الكتابة أو جرّب كود تاني.') };
         render(); return;
