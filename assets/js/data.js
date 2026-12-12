@@ -73,6 +73,11 @@
     P(39, 'pure-grace', 'Pure Grace', 'نعمة نقية', '6956d1468164f.webp', 850, null, 'wedding', 'jerb', ['white'], ['wedding'])
   ];
 
+  /* New Year campaign picks: statement reds for partners, golds and pastels for family and hosts.
+     Tagged with the 'newyear' occasion so shop.html?occasion=newyear filters them. */
+  const newYearPicks = { love: [104, 92, 53, 102, 119, 121, 87, 99], family: [108, 109, 100, 56, 70, 64, 60, 123] };
+  [...newYearPicks.love, ...newYearPicks.family].forEach((id) => { const p = products.find((x) => x.id === id); if (p) p.occasions.push('newyear'); });
+
   const categories = [
     { key: 'bouquets', en: 'Bouquets', ar: 'بوكيهات', img: IMG + '695f05e98a9b7.webp' },
     { key: 'boxes', en: 'Flower Boxes', ar: 'بوكسات ورد', img: IMG + '6961178d0f6fc.webp' },
@@ -81,6 +86,7 @@
   ];
 
   const occasions = [
+    { key: 'newyear', en: 'New Year', ar: 'رأس السنة', icon: 'star', season: true },
     { key: 'love', en: 'Love & Romance', ar: 'حب ورومانسية', icon: 'heart' },
     { key: 'anniversary', en: 'Anniversary', ar: 'ذكرى سنوية', icon: 'rings' },
     { key: 'birthday', en: 'Birthday', ar: 'عيد ميلاد', icon: 'cake' },
@@ -150,6 +156,8 @@
     email: 'rollsrose7@gmail.com',
     hoursEn: 'Daily, 10 AM – 10 PM', hoursAr: 'يومياً من ١٠ صباحاً حتى ١٠ مساءً',
     cutoffHour: 18,
+    /* seasonal theme for the whole site: 'newyear' turns on the New Year look, banners and copy; null turns it off */
+    season: 'newyear',
     depositPercent: 50,
     cancelWindowMinutes: 60,
     instagram: 'https://instagram.com/rolls_rose7',
@@ -165,6 +173,12 @@
   ];
 
   const faqs = [
+    { cat: 'delivery', season: 'newyear', qEn: 'Do you deliver on New Year’s Eve?', qAr: 'بتوصلوا ليلة رأس السنة؟',
+      aEn: 'Yes. On December 31 we deliver in 2-hour slots from 10 AM, and the last slot is 8 to 10 PM so your flowers arrive before the countdown. Evening slots fill first, so you can hold one now on our New Year page and choose the bouquet later.',
+      aAr: 'أيوه. يوم ٣١ ديسمبر بنوصل في فترات ساعتين من ١٠ الصبح، وآخر فترة من ٨ لـ ١٠ بالليل علشان الورد يوصل قبل العد التنازلي. مواعيد بالليل بتخلص الأول، فتقدر تحجز ميعادك دلوقتي من صفحة رأس السنة وتختار البوكيه بعدين.' },
+    { cat: 'payment', season: 'newyear', qEn: 'Is there a New Year offer?', qAr: 'فيه عرض لرأس السنة؟',
+      aEn: 'Yes. Use the code NEWYEAR27 at checkout for free delivery anywhere in Cairo and Giza until January 7.',
+      aAr: 'أيوه. استخدم الكود NEWYEAR27 في صفحة الدفع وخد توصيل مجاني في أي حتة في القاهرة والجيزة لحد ٧ يناير.' },
     { cat: 'delivery', qEn: 'Where do you deliver and how much does it cost?', qAr: 'بتوصلوا فين وبكام؟',
       aEn: 'We deliver across Greater Cairo and Giza, daily from 10 AM to 10 PM. Delivery costs 130 EGP in central Cairo and Giza, 150 EGP in 6th of October and Sheikh Zayed, 180 EGP in New Cairo, Obour, Mostakbal and Helwan, and 220 EGP in El Shorouk and Madinaty.',
       aAr: 'بنوصل في القاهرة الكبرى والجيزة يومياً من ١٠ صباحاً لـ ١٠ مساءً. التوصيل ١٣٠ جنيه في القاهرة والجيزة، و١٥٠ في ٦ أكتوبر والشيخ زايد، و١٨٠ في التجمع والعبور والمستقبل وحلوان، و٢٢٠ في الشروق ومدينتي.' },
@@ -191,5 +205,5 @@
       aAr: 'أيوه. ابعتلنا الميعاد والألوان وصورة مرجعية من فورم طلبات الأفراح، وهنرد عليك بعرض سعر، والعربون بيحجز ميعادك.' }
   ];
 
-  window.RR_DATA = { products, categories, occasions, colors, budgets, types, zones, slots, addOns, settings, reviews, faqs, IMG };
+  window.RR_DATA = { newYearPicks, products, categories, occasions, colors, budgets, types, zones, slots, addOns, settings, reviews, faqs, IMG };
 })();

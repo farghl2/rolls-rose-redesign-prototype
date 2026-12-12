@@ -23,6 +23,8 @@
   <link rel="preload" as="image" href="https://rollsroseeg.com/storage/images/products/6961226b6f6e3.webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/shop-track.css">
+  <link rel="stylesheet" href="assets/css/new-year.css">
+  <link rel="stylesheet" href="assets/celebrations/new-year/decorations.css">
   <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');try{var t=localStorage.getItem('rr_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t);var l=JSON.parse(localStorage.getItem('rr_lang')||'"en"');if(new URLSearchParams(location.search).get('lang'))l=new URLSearchParams(location.search).get('lang');if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Florist","name":"Rolls Rose","url":"https://rollsroseeg.com/en",
@@ -42,16 +44,17 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="eyebrow fade-up" style="--d:80ms" data-en="Hand-arranged in Cairo" data-ar="بيتنسّق بإيدينا في القاهرة">Hand-arranged in Cairo</span>
-          <h1 data-split data-html data-en="Roses that say it <em>for you.</em>" data-ar="ورد بيقول اللي <em>في قلبك.</em>">Roses that say it <em>for you.</em></h1>
-          <p class="hero-lede fade-up" style="--d:520ms" data-en="Premium roses delivered across Cairo &amp; Giza, at the time you choose." data-ar="ورد فاخر بيوصل في القاهرة والجيزة، في الميعاد اللي تختاره.">Premium roses delivered across Cairo &amp; Giza, at the time you choose.</p>
+          <span class="eyebrow fade-up" style="--d:80ms" data-en="Hand-arranged in Cairo" data-ar="بيتنسّق بإيدينا في القاهرة" data-ny-en="Happy New Year · Hand-arranged in Cairo" data-ny-ar="سنة سعيدة · بيتنسّق بإيدينا في القاهرة">Hand-arranged in Cairo</span>
+          <h1 data-split data-html data-en="Roses that say it <em>for you.</em>" data-ar="ورد بيقول اللي <em>في قلبك.</em>" data-ny-en="Start <em>{Y}</em> with roses." data-ny-ar="ابدأ <em>{Y}</em> بالورد.">Roses that say it <em>for you.</em></h1>
+          <p class="hero-lede fade-up" style="--d:520ms" data-en="Premium roses delivered across Cairo &amp; Giza, at the time you choose." data-ar="ورد فاخر بيوصل في القاهرة والجيزة، في الميعاد اللي تختاره." data-ny-en="Hold a December 31 delivery slot, or send roses today across Cairo &amp; Giza, at the time you choose." data-ny-ar="احجز ميعاد توصيل يوم ٣١ ديسمبر، أو ابعت ورد النهارده في القاهرة والجيزة، في الميعاد اللي تختاره.">Premium roses delivered across Cairo &amp; Giza, at the time you choose.</p>
           <div class="hero-ctas fade-up" style="--d:680ms">
-            <a class="btn" href="shop.html"><span data-en="Shop bestsellers" data-ar="تسوّق الأكثر مبيعاً">Shop bestsellers</span><svg class="i flip-rtl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            <a class="btn btn--ghost" href="#occasions"><span data-en="Shop by occasion" data-ar="تسوّق حسب المناسبة">Shop by occasion</span></a>
+            <a class="btn" href="shop.html" data-ny-href="new-year.html#collection"><span data-en="Shop bestsellers" data-ar="تسوّق الأكثر مبيعاً" data-ny-en="Shop New Year" data-ny-ar="تسوّق رأس السنة">Shop bestsellers</span><svg class="i flip-rtl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn--ghost" href="#occasions" data-ny-href="new-year.html#slots"><span data-en="Shop by occasion" data-ar="تسوّق حسب المناسبة" data-ny-en="Hold a Dec 31 slot" data-ny-ar="احجز ميعاد ٣١ ديسمبر">Shop by occasion</span></a>
           </div>
         </div>
         <div class="hero-media">
           <div class="frame layer" data-depth="10"><img src="https://rollsroseeg.com/storage/images/products/6961226b6f6e3.webp" alt="Red Crown: 200 imported Dutch red roses in a round dome bouquet" width="520" height="650" fetchpriority="high"></div>
+          <div class="ny-seal layer" data-depth="14" data-ny-only><span data-en="Order by" data-ar="اطلب قبل">Order by</span><b data-en="Dec 30" data-ar="٣٠ ديسمبر">Dec 30</b><span data-en="6 PM" data-ar="٦ مساءً">6 PM</span></div>
           <a class="hero-card layer" data-depth="-24" href="product.html?id=104" id="hero-card"></a>
         </div>
       </div>
@@ -69,16 +72,17 @@
       </div>
     </section>
 
-    <!-- BANNER: seasonal campaign (US-11) -->
-    <section aria-label="Seasonal offer">
+    <!-- BANNER: New Year campaign with a live countdown (US-11) -->
+    <section aria-label="New Year's Eve" data-ny-only>
       <div class="container">
-        <a class="banner" href="shop.html?occasion=love">
+        <a class="banner banner--ny" href="new-year.html">
           <span class="banner__img" style="background-image:url('https://rollsroseeg.com/storage/images/products/695f05e98a9b7.webp')" aria-hidden="true"></span>
           <div class="banner__body">
             <span class="banner__tag"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-en="New Year's Eve slots are limited" data-ar="مواعيد ليلة رأس السنة محدودة">New Year's Eve slots are limited</span></span>
-            <h2 data-en="Ring in 2027 with roses" data-ar="استقبل ٢٠٢٧ بالورد">Ring in 2027 with roses</h2>
-            <p data-en="Book a delivery slot for Dec 31 now, and we'll hold it for you." data-ar="احجز ميعاد التوصيل ليوم ٣١ ديسمبر دلوقتي، وهنحجزهولك.">Book a delivery slot for Dec 31 now, and we'll hold it for you.</p>
-            <span class="btn"><span data-en="Book your slot" data-ar="احجز ميعادك">Book your slot</span></span>
+            <h2 data-html data-en="Ring in <em>2027</em> with roses" data-ar="استقبل <em>٢٠٢٧</em> بالورد">Ring in <em>2027</em> with roses</h2>
+            <div id="ny-banner-count"></div>
+            <p data-en="Hold a delivery slot for Dec 31 now, and we'll keep it for you." data-ar="احجز ميعاد التوصيل ليوم ٣١ ديسمبر دلوقتي، وهنحجزهولك.">Hold a delivery slot for Dec 31 now, and we'll keep it for you.</p>
+            <span class="btn btn--gold"><span data-en="Hold your slot" data-ar="احجز ميعادك">Hold your slot</span></span>
           </div>
         </a>
       </div>
@@ -100,11 +104,11 @@
       <div class="container banner-duo">
         <a class="banner banner--sm" href="shop.html?cat=wedding">
           <span class="banner__img" style="background-image:url('https://rollsroseeg.com/storage/images/products/695c2ea5a85e9.webp');background-position:center" aria-hidden="true"></span>
-          <div class="banner__body"><span class="banner__tag" data-en="Weddings" data-ar="الأفراح">Weddings</span><h2 data-en="Book your wedding jerbs" data-ar="احجز جيرب فرحك">Book your wedding jerbs</h2><p data-en="Matched to your colors. Reserve your date with a deposit." data-ar="بألوان فستانك. احجز ميعادك بعربون.">Matched to your colors. Reserve your date with a deposit.</p><span class="btn btn--sm"><span data-en="Explore" data-ar="استكشف">Explore</span></span></div>
+          <div class="banner__body"><span class="banner__tag" data-en="Weddings" data-ar="الأفراح" data-ny-en="✦ Midnight proposals" data-ny-ar="✦ طلب إيد على نص الليل">Weddings</span><h2 data-en="Book your wedding jerbs" data-ar="احجز جيرب فرحك" data-ny-en="Saying yes at midnight?" data-ny-ar="هتقول آه على نص الليل؟">Book your wedding jerbs</h2><p data-en="Matched to your colors. Reserve your date with a deposit." data-ar="بألوان فستانك. احجز ميعادك بعربون." data-ny-en="Proposal bouquets and engagement jerbs for New Year's Eve. Reserve with a deposit." data-ny-ar="بوكيهات طلب الإيد وجيرب الخطوبة لليلة رأس السنة. احجز بعربون.">Matched to your colors. Reserve your date with a deposit.</p><span class="btn btn--sm"><span data-en="Explore" data-ar="استكشف" data-ny-en="Plan the moment" data-ny-ar="خطّط للحظة">Explore</span></span></div>
         </a>
-        <a class="banner banner--sm" href="shop.html?cat=boxes">
+        <a class="banner banner--sm" href="shop.html?cat=boxes" data-ny-href="shop.html?occasion=newyear">
           <span class="banner__img" style="background-image:url('https://rollsroseeg.com/storage/images/products/6961178d0f6fc.webp');background-position:center" aria-hidden="true"></span>
-          <div class="banner__body"><span class="banner__tag" data-en="Flower boxes" data-ar="بوكسات الورد">Flower boxes</span><h2 data-en="Roses &amp; chocolates" data-ar="ورد وشوكولاتة">Roses &amp; chocolates</h2><p data-en="Gift boxes from 1,800 EGP, delivered today." data-ar="بوكسات هدايا من ١٬٨٠٠ ج.م، توصيل النهارده.">Gift boxes from 1,800 EGP, delivered today.</p><span class="btn btn--sm"><span data-en="Shop boxes" data-ar="تسوّق البوكسات">Shop boxes</span></span></div>
+          <div class="banner__body"><span class="banner__tag" data-en="Flower boxes" data-ar="بوكسات الورد" data-ny-en="✦ New Year gift boxes" data-ny-ar="✦ بوكسات رأس السنة">Flower boxes</span><h2 data-en="Roses &amp; chocolates" data-ar="ورد وشوكولاتة" data-ny-en="A box for every host" data-ny-ar="بوكس لكل عزومة">Roses &amp; chocolates</h2><p data-en="Gift boxes from 1,800 EGP, delivered today." data-ar="بوكسات هدايا من ١٬٨٠٠ ج.م، توصيل النهارده." data-ny-en="Roses and chocolates from 1,800 EGP, delivered before the countdown." data-ny-ar="ورد وشوكولاتة من ١٬٨٠٠ ج.م، يوصل قبل العد التنازلي.">Gift boxes from 1,800 EGP, delivered today.</p><span class="btn btn--sm"><span data-en="Shop boxes" data-ar="تسوّق البوكسات">Shop boxes</span></span></div>
         </a>
       </div>
     </section>
@@ -135,22 +139,25 @@
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/new-year.js"></script>
+  <script src="assets/celebrations/new-year/art.js"></script>
+  <script src="assets/celebrations/new-year/decorations.js"></script>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
     const { D, t, nameOf, fmt, productCard, icon, esc, stars } = RR;
     function render() {
       const crown = RR.byId(104);
-      document.getElementById('hero-card').innerHTML = `<img src="${crown.img}" alt="" width="52" height="52"><span><span class="k">${t('Featured', 'مميز')}</span><span class="v">${esc(nameOf(crown))}</span><span class="price">${fmt(crown.price)}</span></span>`;
+      document.getElementById('hero-card').innerHTML = `<img src="${crown.img}" alt="" width="52" height="52"><span><span class="k">${RR.season === 'newyear' ? t('New Year pick', 'اختيار رأس السنة') : t('Featured', 'مميز')}</span><span class="v">${esc(nameOf(crown))}</span><span class="price">${fmt(crown.price)}</span></span>`;
       /* one photo per occasion, never repeating a product */
       const used = new Set();
-      const PICK = { love: 92, anniversary: 112, birthday: 107, mothers: 123, wedding: 62, congrats: 60, newborn: 72, ramadan: 117, sorry: 126 };
+      const PICK = { newyear: 102, love: 92, anniversary: 112, birthday: 107, mothers: 123, wedding: 62, congrats: 60, newborn: 72, ramadan: 117, sorry: 126 };
       document.getElementById('occasion-grid').innerHTML = D.occasions.map((o, i) => {
         const list = D.products.filter((p) => p.occasions.includes(o.key));
         const p = RR.byId(PICK[o.key]) || list.find((x) => !used.has(x.id)) || list[0]; used.add(p.id);
         const from = Math.min(...list.map((x) => x.price));
         return `<a class="occ-card" href="shop.html?occasion=${o.key}">
           <span class="occ-bg" style="background-image:url('${p.img}')" aria-hidden="true"></span>
-          ${i === 0 ? `<span class="occ-tag">${t('Most loved', 'الأكثر طلباً')}</span>` : ''}
+          ${i === 0 ? `<span class="occ-tag">${o.key === 'newyear' ? '✦ ' + t('This season', 'الموسم ده') : t('Most loved', 'الأكثر طلباً')}</span>` : ''}
           <span class="occ-ic">${icon(o.icon)}</span>
           <h3>${esc(nameOf(o))}</h3>
           <span class="occ-meta"><span>${list.length} ${t('designs', 'تصميم')} · ${t('from', 'من')} ${fmt(from)}</span><span class="go">${icon('arrow', 'flip-rtl')}</span></span>
@@ -167,6 +174,11 @@
           <figcaption class="who"><span class="avatar">${r.name[0]}</span><span><strong>${esc(r.name)}</strong><br><span class="muted" style="font-size:var(--fs-xs)">${esc(r.area)} · <a href="product.html?id=${p.id}">${esc(nameOf(p))}</a></span></span></figcaption>
           <span class="verified">${icon('check')}${t('Verified order', 'طلب مؤكد')}</span></figure>`;
       }).join('');
+      /* New Year banner: days/hours/minutes until midnight in Cairo, hidden once the year has turned */
+      const nyHost = document.getElementById('ny-banner-count');
+      const nyInfo = RR.ny.info();
+      nyHost.innerHTML = nyInfo.celebrating ? '' : RR.ny.countdownHTML('banner-count', false);
+      clearInterval(window.__nyTimer); window.__nyTimer = RR.ny.startCountdown(nyHost.firstElementChild);
     }
     /* occasion rail: arrows, progress bar, RTL-aware */
     const rail = document.getElementById('occasion-grid');

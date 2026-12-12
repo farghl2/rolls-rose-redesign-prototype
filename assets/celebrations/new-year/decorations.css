@@ -1,0 +1,199 @@
+/* =========================================================
+   Rolls Rose: New Year celebration layer (art.js + decorations.js)
+   Decorative only: layers are pointer-events: none and sit around
+   the existing UI. Motion uses transform and opacity only.
+   Tiers: phone (< 768) · tablet (768–1279) · desktop (1280+)
+   ========================================================= */
+
+[data-nyd], [data-nyd] * { pointer-events: none !important; }
+[data-nyd] svg { display: block; overflow: visible; width: 100%; height: auto; }
+
+/* warm paper tone behind the hero (light) / candle glow (dark) */
+:root { --nyd-warm-1: #FCEBE4; --nyd-warm-2: #FBF1E2; --nyd-warm-3: #F8ECE6; }
+:root[data-theme="dark"] { --nyd-warm-1: rgba(225, 29, 72, .16); --nyd-warm-2: rgba(201, 164, 92, .14); --nyd-warm-3: rgba(60, 14, 26, .5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --nyd-warm-1: rgba(225, 29, 72, .16); --nyd-warm-2: rgba(201, 164, 92, .14); --nyd-warm-3: rgba(60, 14, 26, .5); } }
+
+/* ---------- Garland band across the top ---------- */
+.nyd-on body { padding-top: var(--nyd-band, 70px); }
+.nyd-top { position: absolute; top: 0; left: 0; right: 0; z-index: 52; overflow: hidden; height: calc(var(--nyd-band, 70px) + 340px); }
+.nyd-top > svg { width: 100%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .28)); }
+.nyd-glint {
+  position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  background: radial-gradient(circle, #FFF8E0 0, #FFD97A 30%, rgba(255, 217, 122, 0) 70%);
+  animation: nyd-glint 2.8s ease-in-out var(--d) infinite;
+}
+@keyframes nyd-glint { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.25); } }
+
+/* ---------- Home hero ---------- */
+.nyd-on .hero { position: relative; isolation: isolate; }
+.nyd-on .hero-grid { padding-top: calc(var(--s-6) + 120px); }
+@media (min-width: 768px) { .nyd-on .hero-grid { padding-top: calc(var(--s-6) + 168px); } }
+@media (min-width: 1000px) { .nyd-on .hero-grid { padding-top: calc(var(--s-5) + 180px); } }
+
+.nyd-hero { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.nyd-hero__bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(40% 38% at 18% 22%, var(--nyd-warm-1), transparent 70%),
+    radial-gradient(36% 40% at 70% 14%, var(--nyd-warm-2), transparent 70%),
+    radial-gradient(30% 30% at 92% 70%, var(--nyd-warm-1), transparent 70%),
+    linear-gradient(180deg, var(--nyd-warm-3) 0%, var(--nyd-warm-3) 70%, transparent 100%);
+}
+/* firework blooms: open, linger, fade, repeat */
+.nyd-burst { position: absolute; width: 260px; height: 260px; margin: -130px 0 0 -130px; opacity: 0; transform: scale(calc(var(--s) * .2)); animation: nyd-bloom 9s cubic-bezier(.16, 1, .3, 1) var(--d) infinite; }
+@keyframes nyd-bloom {
+  0% { opacity: 0; transform: scale(calc(var(--s) * .2)); }
+  4% { opacity: 1; }
+  26% { opacity: .95; transform: scale(var(--s)); }
+  72% { opacity: .7; transform: scale(calc(var(--s) * 1.04)); }
+  100% { opacity: 0; transform: scale(calc(var(--s) * 1.08)); }
+}
+/* metallic diamond confetti */
+.nyd-cf, .nyd-fall { position: absolute; width: 9px; height: 13px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.nyd-cf { transform: rotate(var(--r)) scale(var(--sc)); opacity: .92; }
+.nyd-cf--gold { background: linear-gradient(135deg, #FFF3C8, #E2B456 50%, #95661B); }
+.nyd-cf--silver { background: linear-gradient(135deg, #FFFFFF, #C9CDD3 50%, #858B93); }
+.nyd-cf--red { background: linear-gradient(135deg, #FF7085, #D3102F 50%, #6E0515); }
+.nyd-fall { top: -24px; animation: nyd-drop var(--dur) linear var(--delay) infinite; }
+@keyframes nyd-drop { from { transform: translate3d(0, 0, 0) rotate(0); } to { transform: translate3d(var(--x), 1150px, 0) rotate(720deg); } }
+.nyd-star { position: absolute; width: 20px; height: 20px; background: var(--nyd-spark) center / contain no-repeat; transform: scale(var(--sc)); animation: nyd-twinkle 3.6s ease-in-out var(--d) infinite; }
+@keyframes nyd-twinkle { 0%, 100% { opacity: .45; transform: scale(calc(var(--sc, 1) * .65)) rotate(0); } 50% { opacity: 1; transform: scale(calc(var(--sc, 1) * 1.1)) rotate(20deg); } }
+
+/* front layer: lettering, balloons, gifts, snowman */
+.nyd-hero-front { position: absolute; inset: 0; z-index: 3; overflow: hidden; }
+.nyd-hero__wrap { position: relative; height: 100%; }
+
+/* 3D gold lettering: the element's own text is the extrusion, ::after is the polished face */
+.nyd-letter { position: absolute; top: 18px; inset-inline-start: 0; }
+.nyd-letter__l1, .nyd-letter__l2 {
+  position: relative; display: block; width: max-content; line-height: 1; white-space: nowrap;
+  font-family: "Damion", "Great Vibes", cursive; font-weight: 400; color: #7A4A12;
+  text-shadow: 1px 1px 0 #A06A22, 2px 2px 0 #8E5A18, 3px 3px 0 #7E4E14, 4px 4px 0 #6E4210, 5px 5px 0 #5C360C, 7px 10px 16px rgba(90, 40, 0, .35);
+}
+.nyd-letter__l1::after, .nyd-letter__l2::after {
+  content: attr(data-t); position: absolute; inset: 0; text-shadow: none; color: transparent;
+  background: linear-gradient(180deg, #FFF8DA 0%, #F7DA88 26%, #E0AC48 50%, #A8701F 66%, #EBC266 84%, #FFE9AC 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: .6px rgba(255, 238, 196, .6);
+}
+.nyd-letter__l1 { font-size: 92px; margin-inline-start: 74px; }
+.nyd-letter__l2 { font-size: 122px; margin-top: -34px; }
+.nyd-letter__swash { width: 380px !important; margin: -26px 0 0 70px; filter: drop-shadow(0 3px 3px rgba(90, 40, 0, .25)); }
+[dir="rtl"] .nyd-letter__swash { margin: -26px 70px 0 0; transform: scaleX(-1); }
+.nyd-letter__hat { position: absolute; top: -40px; inset-inline-start: 30px; width: 124px; transform: rotate(-16deg); filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .25)); z-index: 2; }
+[dir="rtl"] .nyd-letter__hat { transform: scaleX(-1) rotate(-16deg); }
+.nyd-letter__star { position: absolute; top: 6px; inset-inline-start: 330px; width: 28px; height: 28px; background: var(--nyd-spark) center / contain no-repeat; animation: nyd-twinkle 3.2s ease-in-out infinite; }
+.nyd-letter__star--2 { top: 110px; inset-inline-start: -30px; width: 22px; height: 22px; animation-delay: -1.4s; }
+.nyd-letter[lang="ar"] .nyd-letter__l1, .nyd-letter[lang="ar"] .nyd-letter__l2 { font-family: "Cairo", sans-serif; font-weight: 800; }
+.nyd-letter[lang="ar"] .nyd-letter__l1 { font-size: 74px; margin-inline-start: 60px; }
+.nyd-letter[lang="ar"] .nyd-letter__l2 { font-size: 96px; margin-top: -12px; }
+.motion .nyd-letter { animation: fade-up 1100ms var(--ease-out) 150ms both; }
+
+.nyd-balloons { position: absolute; top: 36%; inset-inline-end: -96px; width: 230px; animation: nyd-float 7s ease-in-out infinite alternate; filter: drop-shadow(0 18px 18px rgba(80, 0, 20, .22)); }
+[dir="rtl"] .nyd-balloons { transform: scaleX(-1); }
+@keyframes nyd-float { from { translate: 0 0; rotate: -1.5deg; } to { translate: 0 -14px; rotate: 1.5deg; } }
+.nyd-pile { position: absolute; bottom: -2px; filter: drop-shadow(0 12px 14px rgba(60, 10, 20, .25)); }
+.nyd-pile--left { inset-inline-start: -14px; width: 420px; }
+.nyd-pile--right { inset-inline-end: 160px; width: 270px; }
+[dir="rtl"] .nyd-pile--left, [dir="rtl"] .nyd-pile--right { transform: scaleX(-1); }
+.nyd-snowman { position: absolute; bottom: 0; inset-inline-end: -4px; width: 190px; filter: drop-shadow(0 14px 16px rgba(30, 40, 60, .22)); }
+[dir="rtl"] .nyd-snowman { transform: scaleX(-1); }
+
+/* the "Order by Dec 30" seal hangs like a bauble */
+.nyd-on .hero .ny-seal {
+  box-shadow: inset -10px -12px 22px rgba(120, 80, 20, .35), inset 10px 10px 18px rgba(255, 255, 255, .45), 0 20px 40px -14px rgba(0, 0, 0, .45);
+}
+.nyd-on .hero .ny-seal::before { content: ""; position: absolute; bottom: calc(100% + 6px); left: 50%; width: 1.5px; height: 90px; margin-left: -.75px; background: linear-gradient(rgba(201, 164, 92, 0), #C9A45C); }
+.nyd-on .hero .ny-seal::after { content: ""; position: absolute; top: -9px; left: 50%; width: 22px; height: 12px; margin-left: -11px; border-radius: 3px; background: linear-gradient(90deg, #7E5F22, #F6E2A8, #B8893A, #F3DC9A, #6B4E18); }
+
+/* ---------- Footer: small gift piles on the top corners ---------- */
+.nyd-ground { position: relative; width: var(--frame); margin-inline: auto; height: 0; z-index: 2; }
+.nyd-gifts { position: absolute; bottom: calc(-1 * var(--s-8) - 4px); width: 210px; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .22)); }
+.nyd-gifts--start { inset-inline-start: 24px; }
+.nyd-gifts--end { inset-inline-end: 24px; }
+
+/* ---------- Touches on existing UI ---------- */
+[data-season="newyear"] .brand-name::after {
+  content: ""; width: 12px; height: 12px; margin-inline-start: 4px; vertical-align: super;
+  background: var(--nyd-spark) center / contain no-repeat; animation: nyd-twinkle 3.8s ease-in-out infinite;
+}
+.nyd-on .btn:not(.btn--ghost):not(.btn--night):not(.btn--wa):not(.btn--dark) {
+  box-shadow: var(--btn-shadow), 0 0 0 1px rgba(230, 199, 125, .35), 0 0 26px -6px rgba(230, 199, 125, .6), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.nyd-on .banner__tag { position: relative; }
+.nyd-on .banner__tag::after {
+  content: ""; position: absolute; top: -8px; inset-inline-end: -8px; width: 16px; height: 16px;
+  background: var(--nyd-spark) center / contain no-repeat; animation: nyd-twinkle 3.4s ease-in-out infinite;
+}
+.nyd-on .wa-float::before {
+  content: ""; position: absolute; top: -18px; inset-inline-start: -2px; width: 46px; height: 36px; pointer-events: none;
+  background: var(--nyd-hat) center / contain no-repeat; transform: rotate(-16deg); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25));
+}
+[dir="rtl"].nyd-on .wa-float::before { transform: scaleX(-1) rotate(-16deg); }
+
+/* ---------- The toggle ---------- */
+.nyd-toggle {
+  position: fixed; bottom: 20px; inset-inline-start: 20px; z-index: 80;
+  display: inline-flex; align-items: center; gap: 10px; height: 48px; padding-inline: 12px 8px; border-radius: var(--r-pill);
+  font: 600 var(--fs-sm)/1 var(--font-body); cursor: pointer;
+  background: var(--surface); color: var(--ink-2); border: 1px solid var(--line-2); box-shadow: var(--shadow-2);
+  transition: background-color var(--motion-base), color var(--motion-base), border-color var(--motion-base), transform var(--motion-base) var(--ease-out), bottom var(--motion-base) var(--ease-out);
+}
+.nyd-toggle:hover { transform: translateY(-2px); }
+.nyd-toggle[aria-pressed="true"] { background: linear-gradient(120deg, #1C0C14, #120A0E); color: #F6E2A8; border-color: rgba(230, 199, 125, .5); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .55), 0 0 0 4px rgba(230, 199, 125, .1); }
+.nyd-toggle__ic { width: 18px; height: 18px; flex: none; background: var(--nyd-spark) center / contain no-repeat; }
+.nyd-toggle[aria-pressed="false"] .nyd-toggle__ic { filter: grayscale(1); opacity: .6; }
+.nyd-toggle__sw { position: relative; width: 38px; height: 22px; border-radius: 22px; background: var(--line-2); transition: background-color var(--motion-base); flex: none; }
+.nyd-toggle__sw span { position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform var(--motion-base) var(--ease-spring); }
+.nyd-toggle[aria-pressed="true"] .nyd-toggle__sw { background: linear-gradient(120deg, #F6E2A8, #C9A45C); }
+.nyd-toggle[aria-pressed="true"] .nyd-toggle__sw span { transform: translateX(16px); }
+[dir="rtl"] .nyd-toggle[aria-pressed="true"] .nyd-toggle__sw span { transform: translateX(-16px); }
+.nyd-toggle:focus-visible { outline: 2px solid var(--champagne); outline-offset: 3px; }
+body:has(.sticky-buy.is-visible) .nyd-toggle { bottom: 86px; }
+.nyd-menu-toggle .nyd-toggle__ic { width: 16px; height: 16px; }
+
+/* ---------- Responsive tiers ---------- */
+@media (max-width: 1359px) { .nyd-snowman { width: 150px; } .nyd-pile--right { inset-inline-end: 120px; width: 220px; } }
+@media (max-width: 1279px) {
+  .nyd-balloons { width: 180px; inset-inline-end: -84px; top: 40%; }
+  .nyd-pile--left { width: 330px; }
+  .nyd-pile--right { display: none; }
+}
+@media (max-width: 999px) {
+  .nyd-letter { top: 14px; }
+  .nyd-letter__l1 { font-size: 64px; margin-inline-start: 52px; }
+  .nyd-letter__l2 { font-size: 86px; margin-top: -24px; }
+  .nyd-letter__swash { width: 270px !important; margin: -18px 0 0 50px; }
+  .nyd-letter__hat { width: 88px; top: -28px; inset-inline-start: 20px; }
+  .nyd-letter__star { inset-inline-start: 240px; width: 22px; height: 22px; }
+  .nyd-letter[lang="ar"] .nyd-letter__l1 { font-size: 54px; } .nyd-letter[lang="ar"] .nyd-letter__l2 { font-size: 70px; }
+  .nyd-balloons { width: 150px; top: auto; bottom: 30%; inset-inline-end: -60px; }
+  .nyd-pile--left { width: 250px; }
+  .nyd-snowman { width: 120px; }
+  .nyd-lite { display: none; }
+}
+@media (max-width: 767px) {
+  .nyd-letter { top: 10px; }
+  .nyd-letter__l1 { font-size: 46px; margin-inline-start: 38px; }
+  .nyd-letter__l2 { font-size: 62px; margin-top: -16px; }
+  .nyd-letter__swash { width: 200px !important; margin: -12px 0 0 34px; }
+  .nyd-letter__hat { width: 64px; top: -20px; inset-inline-start: 14px; }
+  .nyd-letter__star { inset-inline-start: 176px; top: 0; width: 18px; height: 18px; }
+  .nyd-letter__star--2 { display: none; }
+  .nyd-letter[lang="ar"] .nyd-letter__l1 { font-size: 40px; } .nyd-letter[lang="ar"] .nyd-letter__l2 { font-size: 52px; }
+  .nyd-burst { width: 200px; height: 200px; margin: -100px 0 0 -100px; }
+  .nyd-balloons { width: 110px; inset-inline-end: -44px; }
+  .nyd-pile--left { width: 170px; inset-inline-start: -10px; }
+  .nyd-snowman { width: 86px; }
+  .nyd-gifts { width: 140px; }
+  .nyd-gifts--start { inset-inline-start: 8px; } .nyd-gifts--end { inset-inline-end: 8px; }
+  .nyd-toggle { bottom: 16px; inset-inline-start: 16px; height: 44px; padding-inline: 10px 6px; }
+  .nyd-toggle__lb { display: none; }
+}
+
+/* ---------- Reduced motion: keep the decorations, drop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .nyd-fall { display: none !important; }
+  .nyd-burst { animation: none !important; opacity: .85; transform: scale(var(--s)); }
+  .nyd-glint, .nyd-star, .nyd-balloons, .nyd-letter, .nyd-letter__star,
+  [data-season="newyear"] .brand-name::after, .nyd-on .banner__tag::after { animation: none !important; opacity: 1; }
+}
